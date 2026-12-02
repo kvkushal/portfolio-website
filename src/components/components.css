@@ -1,0 +1,82 @@
+/* Entrances for the palette and the alert toasts. Reduced motion is handled by
+   the global rule in globals.css, which cuts every animation to ~0 ms. */
+
+.kv-palette-in {
+  animation: kv-palette-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kv-backdrop-in {
+  animation: kv-fade-in 180ms ease-out both;
+}
+
+@keyframes kv-palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A toast arrives like an alert row landing at the top of the HALO log. */
+.kv-toast-in {
+  animation: kv-toast-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kv-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Time left before the toast clears itself; pauses with the timer. */
+.kv-countdown {
+  transform-origin: left center;
+  animation: kv-countdown var(--ttl, 6000ms) linear forwards;
+}
+
+.kv-countdown[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@keyframes kv-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-countdown {
+    display: none;
+  }
+}
+
+/* The kv-live dot next to the IST clock. */
+.kv-live {
+  animation: kv-live 2s steps(2, jump-none) infinite;
+}
+
+@keyframes kv-live {
+  50% {
+    opacity: 0.35;
+  }
+}

@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/*
+  Design tokens. Names are semantic so components read clearly:
+  bg-night, bg-panel, border-rule, text-paper, text-mist, text-ash, text-signal.
+  Status colours (p0/p1/p2) are for status only, never decoration.
+*/
+@theme {
+  --color-night: #0a0b0d;
+  --color-panel: #111317;
+  --color-panel-2: #171a1f;
+  --color-rule: #23272e;
+  --color-rule-strong: #343a43;
+  --color-paper: #ecedee;
+  --color-mist: #9aa1a9;
+  --color-ash: #80868d; /* 5.4:1 on night, AA for small text */
+  --color-signal: #ff5a1f;
+  --color-signal-dim: #b8441b;
+  --color-p0: #ff3b3b;
+  --color-p1: #ffb020;
+  --color-p2: #2fd07a;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-deva: var(--font-noto-deva), "Noto Sans Devanagari", sans-serif;
+
+  --text-display: clamp(3.25rem, 8.2vw, 8rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.035em;
+  --text-headline: clamp(2rem, 4.4vw, 4rem);
+  --text-headline--line-height: 1;
+  --text-headline--letter-spacing: -0.025em;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.14em;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --z-scene: 0;
+  --z-content: 10;
+  --z-nav: 40;
+  --z-chip: 50;
+  --z-radio: 60;
+  --z-toast: 70;
+  --z-palette: 80;
+  --z-boot: 90;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* Width of the timing tower; project pages and the lab pad by it. */
+    --tower-w: 12rem;
+  }
+
+  html {
+    background: var(--color-night);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-night);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-signal) 85%, transparent);
+    color: #0a0b0d;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  img,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Readouts and numbers line up in columns. */
+  .tabular {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Small uppercase telemetry label: "P1 · HALO", "LORA 433 MHZ". */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+  }
+
+  .hairline {
+    border-color: var(--color-rule);
+  }
+
+  .visually-hidden {
+    display: block; /* tables ignore width: 1px otherwise */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

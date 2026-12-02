@@ -1,1 +1,20 @@
-*.mp4 filter=lfs diff=lfs merge=lfs -text
+* text=auto eol=lf
+
+# Binary assets. Do not route these through Git LFS: Vercel builds from the
+# repo and would receive LFS pointer files instead of the real assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
+*.glb binary
+*.ktx2 binary
+*.hdr binary
+*.exr binary
+*.mp4 binary
+*.webm binary
+*.woff2 binary
+*.blend binary
+*.h5 binary

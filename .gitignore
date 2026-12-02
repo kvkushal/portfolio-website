@@ -1,5 +1,69 @@
-node_modules
-dist
-.env
-.env.local
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
 .DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# parallel agent dev servers (NEXT_DIST_DIR)
+/.next-*/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+
+# blender
+*.blend1
+/blender/out/
+
+# large downloaded CC0 sources (re-download from assets-src/ASSET-MANIFEST.md)
+/assets-src/polyhaven/
+
+# local tooling
+/.claude/settings.local.json
+
+# Internal working notes for the redesign. They name private files and
+# accounts, and the repository is public, so they stay on this machine.
+/CLAUDE.md
+/docs/
+# Local source material for the site's images. report-dashboard.png has real
+# responder data and the raw photos may carry location metadata, so only the
+# processed files in public/ and the licence manifest are committed.
+/assets-src/halo/
+/assets-src/legacy/

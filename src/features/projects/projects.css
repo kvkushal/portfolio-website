@@ -1,0 +1,172 @@
+/*
+  Styles for the projects workstream that utilities cannot express:
+  view-transition pseudo-elements and the SVG states of the flow diagram.
+  Colours come from the theme tokens in src/app/globals.css.
+*/
+
+/* Home card to project header: the title and the mini visual morph. */
+::view-transition-group(.project-morph) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-image-pair(.project-morph) {
+  animation-name: kv-morph-soften;
+  animation-duration: 560ms;
+}
+
+@keyframes kv-morph-soften {
+  35% {
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.project-morph),
+  ::view-transition-image-pair(.project-morph),
+  ::view-transition-old(.project-morph),
+  ::view-transition-new(.project-morph) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ---------- Flow diagram ---------- */
+
+.kv-flow svg {
+  overflow: visible;
+}
+
+.kv-flow .node-box {
+  fill: var(--color-panel);
+  stroke: #4a515a;
+  stroke-width: 1;
+  transition: stroke 280ms ease-out;
+}
+
+.kv-flow .node-detail {
+  fill: none;
+  stroke: #4a515a;
+  stroke-width: 1;
+  transition: stroke 280ms ease-out;
+}
+
+.kv-flow .node-title {
+  fill: var(--color-paper);
+  font-weight: 500;
+  transition: fill 280ms ease-out;
+}
+
+.kv-flow .node-sub {
+  fill: var(--color-mist);
+  transition: fill 280ms ease-out;
+}
+
+.kv-flow .node[data-lit="0"] .node-box,
+.kv-flow .node[data-lit="0"] .node-detail {
+  stroke: var(--color-rule-strong);
+}
+
+.kv-flow .node[data-lit="0"] .node-title,
+.kv-flow .node[data-lit="0"] .node-sub {
+  fill: var(--color-ash);
+}
+
+.kv-flow .edge-base {
+  fill: none;
+  stroke: var(--color-rule-strong);
+  stroke-width: 1.25;
+}
+
+.kv-flow .edge-lit {
+  fill: none;
+  stroke: #7b828b;
+  stroke-width: 1.25;
+}
+
+.kv-flow .edge-arrow {
+  fill: #7b828b;
+  transition: fill 280ms ease-out;
+}
+
+.kv-flow .edge[data-lit="0"] .edge-arrow {
+  fill: var(--color-rule-strong);
+}
+
+.kv-flow .edge[data-dashed="1"] .edge-lit {
+  stroke-dasharray: 4 4;
+  transition: opacity 280ms ease-out;
+}
+
+.kv-flow .edge[data-dashed="1"][data-lit="0"] .edge-lit {
+  opacity: 0;
+}
+
+.kv-flow .edge-label {
+  fill: var(--color-mist);
+  transition: fill 280ms ease-out;
+}
+
+.kv-flow .edge[data-lit="0"] .edge-label {
+  fill: var(--color-ash);
+}
+
+.kv-flow .edge-chip {
+  fill: var(--color-night);
+}
+
+.kv-flow .edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+}
+
+.kv-flow .trace-head,
+.kv-flow .packet-core {
+  fill: var(--color-signal);
+}
+
+.kv-flow .packet-halo {
+  fill: var(--color-signal);
+  opacity: 0.2;
+}
+
+/* Hover, focus or a pinned hop: the path through it stays, the rest dims. */
+.kv-flow [data-dim="1"] {
+  opacity: 0.22;
+}
+
+.kv-flow .node,
+.kv-flow .edge {
+  transition: opacity 220ms ease-out;
+}
+
+.kv-flow .edge[data-on="1"] .edge-lit {
+  stroke: var(--color-paper);
+}
+
+.kv-flow .edge[data-on="1"] .edge-arrow {
+  fill: var(--color-paper);
+}
+
+.kv-flow .edge[data-on="1"] .edge-label {
+  fill: var(--color-paper);
+}
+
+.kv-flow .node[data-on="1"] .node-box,
+.kv-flow .node[data-on="1"] .node-detail {
+  stroke: var(--color-mist);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-flow .node,
+  .kv-flow .edge,
+  .kv-flow .node-box,
+  .kv-flow .node-title,
+  .kv-flow .node-sub,
+  .kv-flow .edge-arrow,
+  .kv-flow .edge-label {
+    transition: none;
+  }
+}

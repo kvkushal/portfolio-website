@@ -1,0 +1,21 @@
+{
+  "boot": {"position": [0.0, 1.42, 3.78], "target": [0.0, 1.285, 2.643], "fov": 34, "focus": 1.15, "exposure": 0.2},
+  "hero": {"position": [0.28, 1.6, 4.62], "target": [-0.18, 1.493, 2.655], "fov": 40, "focus": 2.0, "exposure": 0.25},
+  "about": {"position": [1.25, 3.0, 1.95], "target": [-1.943, 1.062, -3.793], "fov": 44, "focus": 6.85, "exposure": 0.3, "beats": [
+    {"window": [0.18, 0.84], "position": [0.65, 2.25, 0.2], "target": [-1.305, 1.2, -4.236], "fov": 44, "focus": 4.95, "exposure": 0.2}
+  ]},
+  "experience": {"position": [-3.8, 2.4, -0.4], "target": [3.425, 1.367, -3.677], "fov": 48, "focus": 7.9, "exposure": 0.35},
+  "projects": {"position": [-1.45, 1.15, 1.2], "target": [1.7, 1.55, 2.2], "fov": 42, "focus": 2.1, "exposure": 0.55},
+  "halo": {"position": [0.008, 1.486, -3.806], "target": [-0.051, 0.77, -4.427], "fov": 38, "focus": 0.95, "exposure": -0.35, "beats": [
+    {"window": [0.425, 0.46], "position": [-0.37, 1.66, -3.05], "target": [-0.462, 0.611, -4.4], "fov": 42, "focus": 1.71, "exposure": -0.2},
+    {"window": [0.6, 0.68], "position": [-0.683, 1.366, 3.877], "target": [-0.866, 1.028, 2.507], "fov": 40, "focus": 1.2, "exposure": 0.45, "vias": [{"position": [-0.62, 2.05, -1.2], "target": [-0.906, 1.507, -4.674]}, {"position": [-0.62, 1.95, 2.75], "target": [-0.85, 1.1, 1.0]}]}
+  ]},
+  "g2p": {"position": [-2.4, 1.45, 3.85], "target": [-2.06, 0.716, 3.052], "fov": 42, "focus": 1.14, "exposure": 0.9},
+  "detectai": {"position": [0.62, 1.18, -4.1], "target": [0.821, 0.914, -4.641], "fov": 34, "focus": 0.64, "exposure": -0.35},
+  "scamshield": {"position": [-0.897, 1.41, 4.52], "target": [-1.499, 0.881, 2.96], "fov": 40, "focus": 1.75, "exposure": 0.55},
+  "aadhaar-nexus": {"position": [0.577, 1.41, 4.42], "target": [0.921, 0.882, 2.787], "fov": 40, "focus": 1.75, "exposure": 0.55},
+  "hls-monitor": {"position": [-3.75, 1.75, 2.6], "target": [-6.419, 1.188, 0.406], "fov": 44, "focus": 3.6, "exposure": 0.15},
+  "plantasticcare": {"position": [5.35, 1.38, 1.25], "target": [6.782, 1.018, 0.092], "fov": 48, "focus": 1.85, "exposure": 0.35},
+  "f1-race-predictor": {"position": [0.897, 1.41, 4.52], "target": [1.548, 0.881, 2.98], "fov": 40, "focus": 1.75, "exposure": 0.55},
+  "radio": {"position": [-1.15, 1.18, 4.35], "target": [-2.223, 0.533, 3.13], "fov": 40, "focus": 1.75, "exposure": 0.8}
+}
