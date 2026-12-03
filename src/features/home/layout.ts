@@ -30,7 +30,7 @@ export const FULL_SECTION_VH: Readonly<Record<ChapterId, number | null>> = {
 };
 
 /** Width reserved for the timing tower on large screens (matches TimingTower). */
-export const TOWER_WIDTH = "12rem";
+export const TOWER_WIDTH = "13.5rem";
 
 /** Public URL of the lite-tier render for each chapter that has one. */
 export type SceneStills = Partial<Record<ChapterId, string>>;

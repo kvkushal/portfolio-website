@@ -43,17 +43,13 @@ export function About({ full, still }: { full: boolean; still?: string }) {
           </h2>
 
           {/* The facts sit in one row under the heading, so the bio runs full width with no empty column beside it. */}
-          <dl className="mt-8 grid gap-px overflow-hidden rounded-xs border border-rule bg-rule sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <dl className="mt-8 grid gap-px overflow-hidden rounded-xs border border-rule bg-rule sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <div className="bg-night p-4">
               <dt className="label text-ash">Education</dt>
               <dd className="mt-2 text-[0.9375rem] leading-snug text-paper">
                 {e.degree}
                 <span className="mt-1 block text-mist">{e.school}</span>
               </dd>
-            </div>
-            <div className="bg-night p-4">
-              <dt className="label text-ash">Graduating</dt>
-              <dd className="mt-2 font-mono text-2xl leading-none text-paper tabular">{e.graduation}</dd>
             </div>
             <div className="bg-night p-4">
               <dt className="label text-ash">Based in</dt>

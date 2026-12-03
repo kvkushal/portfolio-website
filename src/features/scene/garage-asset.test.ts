@@ -109,7 +109,7 @@ describe.skipIf(!existsSync(GLB))("public/models/garage.glb", () => {
       m.decompose(new Vector3(), q, new Vector3());
       const n = new Vector3(0, 0, 1).applyQuaternion(q);
       if (name.startsWith("SCREEN_TV_")) expect(n.x).toBeGreaterThan(0.95);
-      else if (name === "SCREEN_LAPTOP" || name === "SCREEN_PHONE") {
+      else if (name === "SCREEN_PHONE") {
         expect(n.z).toBeGreaterThan(0.7);
         expect(n.y).toBeGreaterThan(0.1);
       } else expect(n.z).toBeGreaterThan(0.85);

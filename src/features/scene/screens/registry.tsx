@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import type { ComponentType } from "react";
 import { SCREEN_SPECS, type ScreenName } from "../anchors";
 import { TimingScreen } from "@/features/home/TimingScreen";
@@ -25,7 +24,6 @@ const LABELS: Record<ScreenName, string> = {
   SCREEN_MAP: "Map",
   SCREEN_STRATEGY: "Strategy",
   SCREEN_MESSAGE: "Message",
-  SCREEN_LAPTOP: "HALO dashboard",
   SCREEN_TV_1: "Feed 1",
   SCREEN_TV_2: "Feed 2",
   SCREEN_TV_3: "Feed 3",
@@ -78,29 +76,6 @@ function HaloScreen({ active }: ScreenProps) {
   return <CommandCenter variant="screen" active={active} emitSiteAlerts />;
 }
 
-/**
- * The bench laptop has the HALO command dashboard open: a screenshot of the
- * team's app (simulated responders, as the app labels them). A still image
- * paints once, so it costs nothing while the command center next to it runs.
- * The app's theme is light, so the screen is dimmed to sit with the other
- * monitors at night instead of blooming into a white patch in wide shots.
- */
-function LaptopScreen() {
-  const { width, height } = SCREEN_SPECS.SCREEN_LAPTOP;
-  return (
-    <div className="relative overflow-hidden bg-[#f4f5f7]" style={{ width, height }}>
-      <Image
-        src="/images/projects/halo/command-center-live.webp"
-        alt=""
-        fill
-        sizes={`${width}px`}
-        className="object-cover object-top"
-      />
-      <div aria-hidden="true" className="absolute inset-0 bg-[#0b0d10]/45" />
-    </div>
-  );
-}
-
 function TimingMonitor({ active }: ScreenProps) {
   return <TimingScreen active={active} />;
 }
@@ -115,7 +90,6 @@ export const SCREEN_REGISTRY: Record<ScreenName, ScreenEntry> = {
   SCREEN_MAP: { component: PROJECT_SCREEN_COMPONENTS.SCREEN_MAP, interactive: false },
   SCREEN_STRATEGY: { component: PROJECT_SCREEN_COMPONENTS.SCREEN_STRATEGY, interactive: false },
   SCREEN_MESSAGE: { component: PROJECT_SCREEN_COMPONENTS.SCREEN_MESSAGE, interactive: false },
-  SCREEN_LAPTOP: { component: LaptopScreen, interactive: false },
   SCREEN_TV_1: { component: PROJECT_SCREEN_COMPONENTS.SCREEN_TV_1, interactive: false },
   SCREEN_TV_2: { component: PROJECT_SCREEN_COMPONENTS.SCREEN_TV_2, interactive: false },
   SCREEN_TV_3: { component: PROJECT_SCREEN_COMPONENTS.SCREEN_TV_3, interactive: false },

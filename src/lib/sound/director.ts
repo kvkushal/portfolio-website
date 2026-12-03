@@ -72,11 +72,13 @@ export interface Director {
 
 const LOOKAHEAD_S = 0.012;
 const HALO_INDEX = CHAPTER_IDS.indexOf("halo");
+// Each hop's cue plays as the packet sets off, except the pit wall chime: it
+// plays as the packet lands, when the HALO screen wakes (HALO_SCREEN_WAKE in
+// features/scene/screens/schedule.ts is the same moment).
 const HOP_STARTS: readonly (readonly [Hop, number])[] = [
   ["espnow", WINDOWS.espnow[0]],
   ["lora", WINDOWS.lora[0]],
-  ["usb", WINDOWS.usb[0]],
-  ["handoff", WINDOWS.handoff[0]],
+  ["handoff", WINDOWS.handoff[1] - 0.01],
 ];
 const NEAR_HALO: readonly ChapterId[] = ["projects", "halo", "g2p"];
 

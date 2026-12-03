@@ -13,7 +13,7 @@ describe("domScreens", () => {
 
   it("mounts the chapter's own screens in the middle of a chapter", () => {
     expect(domScreens("home", "hero", 0.5)).toEqual(["SCREEN_TIMING"]);
-    expect(domScreens("home", "halo", 0.5)).toEqual(["SCREEN_HALO", "SCREEN_LAPTOP"]);
+    expect(domScreens("home", "halo", 0.5)).toEqual(["SCREEN_HALO"]);
     expect(domScreens("home", "hls-monitor", 0.5)).toEqual(["SCREEN_TV_1", "SCREEN_TV_2"]);
     expect(domScreens("home", "plantasticcare", 0.5)).toEqual([]);
   });
@@ -26,7 +26,7 @@ describe("domScreens", () => {
   });
 
   it("follows project pages and stays empty when the scene is off", () => {
-    expect(domScreens("project:halo", "boot", 0)).toEqual(["SCREEN_HALO", "SCREEN_LAPTOP"]);
+    expect(domScreens("project:halo", "boot", 0)).toEqual(["SCREEN_HALO"]);
     expect(domScreens("project:g2p", "boot", 0)).toEqual([]);
     expect(domScreens("off", "halo", 0.5)).toEqual([]);
     expect(domScreens("lab", "halo", 0.5)).toEqual([]);
@@ -53,7 +53,7 @@ describe("screenAwake", () => {
   });
 
   it("shows every other screen, and HALO on its project page", () => {
-    expect(screenAwake("SCREEN_LAPTOP", "home", "halo", 0.1)).toBe(true);
+    expect(screenAwake("SCREEN_PHONE", "home", "halo", 0.1)).toBe(true);
     expect(screenAwake("SCREEN_TIMING", "home", "hero", 0.5)).toBe(true);
     expect(screenAwake("SCREEN_HALO", "project:halo", "boot", 0)).toBe(true);
   });

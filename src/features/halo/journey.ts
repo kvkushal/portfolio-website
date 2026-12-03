@@ -6,15 +6,14 @@ import type { HopName } from "./timeline";
  * second; LoRa 433 MHz, SF9, 62-byte binary packet; time on air 369.7 ms
  * binary vs 963.6 ms text; channel busy at 1 packet/s 37.0% vs 96.4%;
  * FastAPI backend writing to Firebase, read by the React dashboard. The
- * bench scene runs the gateway from a USB power bank (Kushal's call,
- * 2026-12-02), so the third hop is labelled by what it carries, one decoded
- * text line per packet, and not by the cable.
+ * bench has no laptop (Kushal's call, 2026-12-03): the gateway's hand-off
+ * goes straight to the command center on the pit wall, labelled by the
+ * backend it passes through.
  */
 export const HOP_LABELS: Record<HopName, { title: string; detail: string }> = {
   espnow: { title: "ESP-NOW", detail: "60 B · every 1 s" },
   lora: { title: "LoRa 433 MHz", detail: "SF9 · 62 B" },
-  usb: { title: "To the backend", detail: "one text line per packet" },
-  handoff: { title: "FastAPI · Firebase", detail: "to the command center" },
+  handoff: { title: "To the command center", detail: "FastAPI backend · Firebase" },
 };
 
 export interface AirtimeRow {
@@ -48,4 +47,4 @@ export const JOURNEY_SUMMARY =
   "The arm strap sends a 60-byte ESP-NOW packet to the chest strap every second. " +
   "The chest strap sends a 62-byte binary LoRa packet at 433 MHz and SF9 to the gateway. " +
   "That packet is on air for 369.7 ms (963.6 ms as text), so at one packet a second the channel is busy 37.0% of the time instead of 96.4%. " +
-  "The gateway decodes each packet to one text line for the FastAPI backend, which writes it to Firebase for the command center.";
+  "The gateway passes each packet to the FastAPI backend, which writes it to Firebase for the command center.";

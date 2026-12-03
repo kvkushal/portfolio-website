@@ -413,8 +413,6 @@ class Library:
     def _alu_black(self):
         return pbr("Anodised aluminium black", hex_lin("#1f2124"), 0.42, 1.0)
 
-    def _alu_space_grey(self):
-        return pbr("Laptop aluminium", hex_lin("#7d8186"), 0.33, 1.0)
 
     def _chrome(self):
         return pbr("Chrome", hex_lin("#e3e5e8"), 0.1, 1.0)

@@ -3,8 +3,8 @@
 The garage at night. The overhead LED battens run in night mode: four are
 off and two are dimmed, so most of the light comes from practicals. The warm
 task lamp (3100 K) is the key on the bench; the pit wall monitors, the
-laptop, the phone and the TV wall throw cool light on the desk, the floor and
-whatever sits near them; a dimmed light bar under the gantry rims the desk;
+phone and the TV wall throw cool light on the desk, the floor and whatever
+sits near them; a dimmed light bar under the gantry rims the desk;
 moonlight from the night sky comes in through the clerestory windows; standby
 LEDs glow. Exitance of every emissive surface matches its light, so what the
 camera sees in the stills, the lightmaps and the browser agree.
@@ -48,7 +48,6 @@ SCREEN_GLOW = {
     "SCREEN_MAP": (3.0, 7200),
     "SCREEN_STRATEGY": (2.4, 7800),
     "SCREEN_MESSAGE": (2.4, 7800),
-    "SCREEN_LAPTOP": (2.0, 6800),
     "SCREEN_PHONE": (2.6, 7000),
     "SCREEN_TV_1": (5.0, 8200),
     "SCREEN_TV_2": (5.0, 8200),

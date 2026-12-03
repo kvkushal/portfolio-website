@@ -17,7 +17,6 @@ export const SCREEN_SPECS = {
   SCREEN_MAP: { width: 1600, height: 900 },
   SCREEN_STRATEGY: { width: 1600, height: 900 },
   SCREEN_MESSAGE: { width: 1600, height: 900 },
-  SCREEN_LAPTOP: { width: 1440, height: 900 },
   SCREEN_TV_1: { width: 1280, height: 720 },
   SCREEN_TV_2: { width: 1280, height: 720 },
   SCREEN_TV_3: { width: 1280, height: 720 },

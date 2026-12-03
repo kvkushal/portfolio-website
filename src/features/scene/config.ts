@@ -64,7 +64,6 @@ export const SCREEN_GLOW: Readonly<Record<string, readonly [number, number, numb
   SCREEN_MAP: [2.53, 2.72, 3.29],
   SCREEN_STRATEGY: [2.47, 2.73, 3.37],
   SCREEN_MESSAGE: [2.47, 2.73, 3.37],
-  SCREEN_LAPTOP: [2.42, 2.75, 3.28],
   SCREEN_TV_1: [2.53, 2.72, 3.31],
   SCREEN_TV_2: [2.53, 2.72, 3.31],
   SCREEN_TV_3: [2.53, 2.72, 3.31],

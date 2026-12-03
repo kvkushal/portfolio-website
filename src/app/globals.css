@@ -32,9 +32,9 @@
   --text-headline: clamp(2rem, 4.4vw, 4rem);
   --text-headline--line-height: 1;
   --text-headline--letter-spacing: -0.025em;
-  --text-label: 0.6875rem;
-  --text-label--line-height: 1.2;
-  --text-label--letter-spacing: 0.14em;
+  --text-label: 0.78125rem;
+  --text-label--line-height: 1.25;
+  --text-label--letter-spacing: 0.12em;
 
   --radius-xs: 2px;
   --radius-sm: 4px;
@@ -56,7 +56,7 @@
   :root {
     color-scheme: dark;
     /* Width of the timing tower; project pages and the lab pad by it. */
-    --tower-w: 12rem;
+    --tower-w: 13.5rem;
   }
 
   html {

@@ -20,6 +20,11 @@ export interface HaloPart {
 export interface HaloPartMeta extends HaloPart {
   /** Shown as a callout when the node explodes. */
   callout: boolean;
+  /**
+   * Callouts with a higher rank give way first when a node's labels cannot
+   * all fit around it (labelLayout.ts). The power-support boards are 1.
+   */
+  rank?: number;
 }
 
 export const HALO_NODE_LABELS: Record<HaloNodeKey, string> = {
@@ -34,8 +39,8 @@ export const HALO_PART_META: HaloPartMeta[] = [
   { id: "arm-mpu6050", node: "arm", label: "MPU6050", role: "motion and falls", callout: true },
   { id: "arm-bme280", node: "arm", label: "BME280", role: "temperature, humidity, pressure", callout: true },
   { id: "arm-cell", node: "arm", label: "LiPo cell", role: "3.7 V, 800 mAh", callout: true },
-  { id: "arm-tp4056", node: "arm", label: "TP4056", role: "charger and protection", callout: true },
-  { id: "arm-mt3608", node: "arm", label: "MT3608", role: "boost to 5 V", callout: true },
+  { id: "arm-tp4056", node: "arm", label: "TP4056", role: "charger and protection", callout: true, rank: 1 },
+  { id: "arm-mt3608", node: "arm", label: "MT3608", role: "boost to 5 V", callout: true, rank: 1 },
   { id: "arm-switch", node: "arm", label: "Rocker switch", role: "power", callout: false },
   { id: "arm-board", node: "arm", label: "Perf board", role: "hand-wired, 2.54 mm pitch", callout: false },
 
@@ -47,8 +52,8 @@ export const HALO_PART_META: HaloPartMeta[] = [
   { id: "chest-ra02", node: "chest", label: "RA-02", role: "LoRa radio, 433 MHz", callout: true },
   { id: "chest-antenna", node: "chest", label: "SMA antenna", role: "433 MHz", callout: true },
   { id: "chest-cell", node: "chest", label: "18650 cell", role: "3.7 V, 2000 mAh", callout: true },
-  { id: "chest-tp4056", node: "chest", label: "TP4056", role: "charger", callout: true },
-  { id: "chest-mt3608", node: "chest", label: "MT3608", role: "5 V boost", callout: true },
+  { id: "chest-tp4056", node: "chest", label: "TP4056", role: "charger", callout: true, rank: 1 },
+  { id: "chest-mt3608", node: "chest", label: "MT3608", role: "5 V boost", callout: true, rank: 1 },
   { id: "chest-switch", node: "chest", label: "Rocker switch", role: "power", callout: false },
   { id: "chest-board", node: "chest", label: "Perf board", role: "hand-wired, 2.54 mm pitch", callout: false },
 

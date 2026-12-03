@@ -7,8 +7,8 @@
   "experience": {"position": [-3.8, 2.4, -0.4], "target": [3.425, 1.367, -3.677], "fov": 48, "focus": 7.9, "exposure": 0.35},
   "projects": {"position": [-1.45, 1.15, 1.2], "target": [1.7, 1.55, 2.2], "fov": 42, "focus": 2.1, "exposure": 0.55},
   "halo": {"position": [0.008, 1.486, -3.806], "target": [-0.051, 0.77, -4.427], "fov": 38, "focus": 0.95, "exposure": -0.35, "beats": [
-    {"window": [0.425, 0.46], "position": [-0.37, 1.66, -3.05], "target": [-0.462, 0.611, -4.4], "fov": 42, "focus": 1.71, "exposure": -0.2},
-    {"window": [0.6, 0.68], "position": [-0.683, 1.366, 3.877], "target": [-0.866, 1.028, 2.507], "fov": 40, "focus": 1.2, "exposure": 0.45, "vias": [{"position": [-0.62, 2.05, -1.2], "target": [-0.906, 1.507, -4.674]}, {"position": [-0.62, 1.95, 2.75], "target": [-0.85, 1.1, 1.0]}]}
+    {"window": [0.425, 0.46], "position": [-0.028, 1.747, -3.583], "target": [0.019, 0.793, -4.495], "fov": 42, "focus": 1.3, "exposure": -0.2},
+    {"window": [0.585, 0.68], "position": [-0.683, 1.366, 3.877], "target": [-0.866, 1.028, 2.507], "fov": 40, "focus": 1.2, "exposure": 0.45, "vias": [{"position": [-0.62, 2.05, -1.2], "target": [-0.906, 1.507, -4.674]}, {"position": [-0.62, 1.95, 2.75], "target": [-0.85, 1.1, 1.0]}]}
   ]},
   "g2p": {"position": [-2.4, 1.45, 3.85], "target": [-2.06, 0.716, 3.052], "fov": 42, "focus": 1.14, "exposure": 0.9},
   "detectai": {"position": [0.62, 1.18, -4.1], "target": [0.821, 0.914, -4.641], "fov": 34, "focus": 0.64, "exposure": -0.35},

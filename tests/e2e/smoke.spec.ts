@@ -35,11 +35,19 @@ test.describe("pages", () => {
     });
   }
 
-  test("home shows no CGPA and no guide", async ({ page }) => {
+  test("home shows no CGPA, no guide and no graduation year", async ({ page }) => {
     await page.goto("/?tier=lite");
     await expect(page.locator("#chapter-about")).toBeVisible();
     await expect(page.locator("main")).not.toContainText("CGPA");
     await expect(page.locator("main")).not.toContainText("Sindhu");
+    await expect(page.locator("main")).not.toContainText("2027");
+  });
+
+  test("hero shows the designation and the resume", async ({ page }) => {
+    await page.goto("/?tier=lite");
+    const hero = page.locator("#chapter-hero");
+    await expect(hero.getByText("Software engineer · ML and backends")).toBeVisible();
+    await expect(hero.getByRole("link", { name: /Resume/ })).toHaveAttribute("href", "/resume/Kushal_KV_Resume.pdf");
   });
 
   test("lab renders its tools", async ({ page }) => {

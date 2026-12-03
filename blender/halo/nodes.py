@@ -421,7 +421,7 @@ def build_gateway(lib, col):
     ob = bank.finish(col, angle=40)
     ob.name = "gateway-powerbank"
     n.adopt(ob)
-    # The serial hop to the laptop leaves from the DevKit's USB port (the cable now powers the gateway).
+    # The hand-off to the command center leaves from the DevKit's USB port (the cable powers the gateway).
     start = dense[0]
     n.port("PORT_GATEWAY_USB", up[0], up[1], zc, extras={"path": [start[0] * MM, start[2] * MM, -start[1] * MM]})
     n.port("PORT_GATEWAY_USB_END", face_px, bank_c[1], port_z)

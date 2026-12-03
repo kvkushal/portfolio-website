@@ -11,7 +11,7 @@ export const halo: Project = {
     "A two-strap ESP32 wearable that sends a first responder's vital signs, falls, gas readings and position to a command dashboard over a LoRa link that needs no mobile network.",
   context: "Capstone project, BMS College of Engineering, Feb to Nov 2026",
   team: {
-    note: "Team capstone project at BMS College of Engineering with Hemanth Raj MV and Rohan R.",
+    note: "Team project with Hemanth Raj MV and Rohan R.",
   },
   stack: ["C++", "ESP32", "LoRa", "ESP-NOW", "Python", "FastAPI", "Firebase", "React"],
   problem: [

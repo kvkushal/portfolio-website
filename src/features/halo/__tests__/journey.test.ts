@@ -35,7 +35,8 @@ describe("packet journey facts (docs/CONTENT-SOURCES.md, HALO)", () => {
   it("labels each hop with the documented link settings", () => {
     expect(`${HOP_LABELS.espnow.title} · ${HOP_LABELS.espnow.detail}`).toBe("ESP-NOW · 60 B · every 1 s");
     expect(`${HOP_LABELS.lora.title} · ${HOP_LABELS.lora.detail}`).toBe("LoRa 433 MHz · SF9 · 62 B");
-    // The bench gateway runs from a power bank, so this hop names what it carries, not the cable.
-    expect(`${HOP_LABELS.usb.title} · ${HOP_LABELS.usb.detail}`).toBe("To the backend · one text line per packet");
+    // No laptop on the bench: the hand-off goes from the gateway straight to the command center.
+    expect(Object.keys(HOP_LABELS)).toEqual(["espnow", "lora", "handoff"]);
+    expect(`${HOP_LABELS.handoff.title} · ${HOP_LABELS.handoff.detail}`).toBe("To the command center · FastAPI backend · Firebase");
   });
 });

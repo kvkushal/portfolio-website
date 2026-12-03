@@ -28,12 +28,10 @@ import { ElementTexture } from "./elementTexture";
 /**
  * Brightness of white content in scene-linear HDR. Just under the bloom
  * threshold (2.6), so text stays crisp while the panel's light still carries
- * through bloom where content is brightest. The bench laptop shows a light
- * dashboard and the phone sits close to the lamp, so they are turned down,
- * as their owners would at night.
+ * through bloom where content is brightest. The phone sits close to the
+ * lamp, so it is turned down, as its owner would at night.
  */
 export const CONTENT_LEVEL: Readonly<Partial<Record<ScreenName, number>>> = {
-  SCREEN_LAPTOP: 0.9,
   SCREEN_PHONE: 1.45,
 };
 export const CONTENT_LEVEL_DEFAULT = 1.8;

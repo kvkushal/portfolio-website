@@ -43,7 +43,7 @@ export function supportsElementTextures(gl: WebGLRenderingContext | WebGL2Render
  * the screens go in (idempotent). The box is fully transparent: the screens'
  * paintings still come out opaque (an ancestor's opacity is not part of an
  * element image), but they stop counting as the page's largest contentful
- * paint, which a 1440 px laptop dashboard otherwise would.
+ * paint, which a screen's full-size content otherwise would.
  */
 export function drawableBox(canvas: HTMLCanvasElement): HTMLElement {
   if (canvas.getAttribute("content") !== "drawable") canvas.setAttribute("content", "drawable");

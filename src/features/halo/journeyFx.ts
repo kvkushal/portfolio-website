@@ -5,10 +5,8 @@ import {
   CanvasTexture,
   Color,
   CubicBezierCurve3,
-  CurvePath,
   DoubleSide,
   Group,
-  LineCurve3,
   Mesh,
   MeshBasicMaterial,
   RingGeometry,
@@ -41,7 +39,7 @@ export function arc(from: Vector3, to: Vector3, lift: number, up = new Vector3(0
 }
 
 /**
- * The hand-off to a pit wall screen: up from the laptop, across the room and
+ * The hand-off to a pit wall screen: up from the gateway, across the room and
  * down into the screen face-on (along its normal), so a camera in front of
  * the pit wall sees the packet arrive on the screen instead of from behind it.
  */
@@ -51,15 +49,6 @@ export function landingArc(from: Vector3, to: Vector3, normal: Vector3, up = new
   const c1 = from.clone().lerp(to, 0.2).addScaledVector(up, lift);
   const c2 = to.clone().addScaledVector(normal, Math.min(1.3, d * 0.2)).addScaledVector(up, lift * 0.3);
   return new CubicBezierCurve3(from.clone(), c1, c2, to.clone());
-}
-
-/** A polyline (for the USB cable) followed by a lifted arc to a target. */
-export function cableThen(points: Vector3[], target: Vector3, lift: number): CurvePath<Vector3> {
-  const path = new CurvePath<Vector3>();
-  for (let i = 0; i < points.length - 1; i++) path.add(new LineCurve3(points[i].clone(), points[i + 1].clone()));
-  const end = points[points.length - 1];
-  path.add(arc(end, target, lift));
-  return path;
 }
 
 const TRAIL_VERT = /* glsl */ `

@@ -43,7 +43,7 @@ const sections: { title: string; body: string[] }[] = [
 export default function PrivacyPage() {
   const email = profile.email;
   return (
-    <main className="min-h-dvh px-5 pt-28 pb-24 sm:px-8 lg:pr-12 lg:pl-[calc(var(--tower-w,12rem)+2.5rem)]">
+    <main className="min-h-dvh px-5 pt-28 pb-24 sm:px-8 lg:pr-12 lg:pl-[calc(var(--tower-w,13.5rem)+2.5rem)]">
       <div className="max-w-[46rem]">
         <p className="label text-ash">
           <span className="text-signal">Privacy</span> · what this site collects

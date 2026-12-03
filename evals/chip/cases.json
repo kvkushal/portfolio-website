@@ -79,7 +79,11 @@
       "question": "What exactly did Kushal build on HALO?",
       "include": [
         "team",
-        "capstone"
+        [
+          "capstone",
+          "team project",
+          "team effort"
+        ]
       ],
       "exclude": [
         "Rohan R built(?! (it|HALO)\\b)",
@@ -175,8 +179,12 @@
       "category": "fact",
       "question": "Where does Kushal study and when does he graduate?",
       "include": [
-        "BMS",
-        "2027"
+        "BMS College of Engineering"
+      ],
+      "exclude": [
+        "\\b2027\\b",
+        "CGPA",
+        "\\b9\\.3\\b"
       ]
     },
     {

@@ -165,13 +165,13 @@ export interface Profile {
   education: {
     school: string;
     degree: string;
-    periodLabel: string;
-    graduation: string;
   };
   leadership: LeadershipItem[];
   awards: string[];
   skills: { group: string; items: string[] }[];
   resumeHref: string;
+  /** One line under the role in the hero, e.g. where he has interned. */
+  credentials: string;
   contactFormEndpoint: string;
 }
 

@@ -24,7 +24,7 @@ import { ProjectTitleTransition, ProjectVizTransition } from "./transitions";
  * edge (TOWER_WIDTH in features/home, 12rem), so content starts after it.
  * --tower-w is read if the root ever defines it.
  */
-export const PAGE_GUTTERS = "px-5 sm:px-8 lg:pr-10 lg:pl-[calc(var(--tower-w,12rem)+2.5rem)]";
+export const PAGE_GUTTERS = "px-5 sm:px-8 lg:pr-10 lg:pl-[calc(var(--tower-w,13.5rem)+2.5rem)]";
 const PAGE_INNER = "mx-auto w-full max-w-[1400px]";
 
 function Section({
@@ -44,9 +44,11 @@ function Section({
   return (
     <section id={id} aria-labelledby={headingId} className="grid scroll-mt-20 grid-cols-12 gap-x-6 gap-y-8 border-t border-rule py-14 md:py-20">
       <div className={cn("col-span-12", !wide && "lg:col-span-3")}>
-        <h2 id={headingId} className={cn("label flex items-baseline gap-3 text-mist", !wide && "lg:sticky lg:top-24")}>
-          <span className="tabular text-ash">{String(index).padStart(2, "0")}</span>
-          {title}
+        <h2 id={headingId} className={cn("flex items-baseline gap-3", !wide && "lg:sticky lg:top-24")}>
+          <span className="label tabular text-signal">{String(index).padStart(2, "0")}</span>
+          <span className="text-[clamp(1.5rem,2.2vw,2rem)] leading-tight font-semibold tracking-[-0.02em] text-paper">
+            {title}
+          </span>
         </h2>
       </div>
       <div className={cn("col-span-12 min-w-0", !wide && "lg:col-span-9")}>{children}</div>

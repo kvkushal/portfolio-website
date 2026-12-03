@@ -15,8 +15,8 @@ export type { TvIndex } from "./screens/TvScreen";
 
 /**
  * Which garage screen shows which project (docs/HANDOFF.md 6.4). The HLS
- * Monitor fills the four TVs. HALO (SCREEN_HALO, SCREEN_LAPTOP), the timing
- * screen and G2P's radio console belong to other workstreams.
+ * Monitor fills the four TVs. HALO (SCREEN_HALO), the timing screen and
+ * G2P's radio console belong to other workstreams.
  */
 export const PROJECT_SCREENS: Readonly<Record<ProjectScreenName, ProjectSlug>> = {
   SCREEN_MAP: "aadhaar-nexus",

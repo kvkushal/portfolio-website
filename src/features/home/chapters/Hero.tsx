@@ -4,6 +4,7 @@ import Image, { getImageProps } from "next/image";
 import type { CSSProperties, MouseEvent } from "react";
 import { chapterById } from "@/content/chapters";
 import { profile } from "@/content/profile";
+import { buttonClass } from "@/components/ui";
 import { dispatch } from "@/lib/actions";
 import { chapterElementId } from "@/lib/ActionRouter";
 import { Meter } from "@/lib/motion/Meter";
@@ -41,7 +42,7 @@ function FullHero() {
     <div className="pointer-events-none sticky top-0 h-svh">
       <TopScrim strength={0.92} />
       <BottomScrim strength={0.95} />
-      <Grid className="relative h-full grid-rows-[auto_minmax(0,1fr)_auto] pt-[10vh] pb-[5vh]">
+      <Grid className="relative h-full grid-rows-[auto_minmax(0,1fr)_auto] pt-[8vh] pb-[5vh]">
         <div className="pointer-events-auto col-span-full grid gap-x-6 gap-y-8 xl:grid-cols-12">
           <div className="xl:col-span-8">
             <NameBlock animate />
@@ -74,7 +75,7 @@ function LiteHero({ still }: { still?: string }) {
     <>
       <div className="kv-hero-lite relative isolate flex min-h-svh flex-col justify-end overflow-hidden lg:h-svh lg:min-h-[44rem]">
         {still ? <LiteBackdrop src={still} /> : null}
-        <Grid className="pt-28 pb-12 md:pb-16 lg:h-full lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:pt-[10vh] lg:pb-[5vh]">
+        <Grid className="pt-28 pb-12 md:pb-16 lg:h-full lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:pt-[8vh] lg:pb-[5vh]">
           <div className="col-span-full grid gap-x-6 lg:grid-cols-12 lg:gap-y-8">
             <div className="lg:col-span-8">
               <NameBlock />
@@ -162,26 +163,9 @@ function NameBlock({ animate = false }: { animate?: boolean }) {
   const decision = useBootDecision();
   return (
     <>
-      <p
-        className={cn(
-          "kv-reveal",
-          "label flex flex-wrap items-center gap-x-3 gap-y-1 text-paper/85",
-        )}
-        style={delay(0)}
-      >
-        <span
-          className="inline-block size-[7px] bg-signal"
-          aria-hidden="true"
-        />
-        <span>{profile.role}</span>
-        <span aria-hidden="true" className="text-ash">
-          ·
-        </span>
-        <span className="text-mist">{profile.location}</span>
-      </p>
       <h1
         id="hero-name"
-        className="mt-4 font-serif text-[clamp(4rem,11vw,10.5rem)] leading-[0.88] font-normal text-paper italic md:mt-5"
+        className="font-serif text-[clamp(4rem,11vw,10.5rem)] leading-[0.88] font-normal text-paper italic"
         style={{ letterSpacing: "-0.02em" }}
       >
         {animate ? (
@@ -195,26 +179,54 @@ function NameBlock({ animate = false }: { animate?: boolean }) {
           profile.name
         )}
       </h1>
+      {/* What a recruiter reads first after the name: the role, then where. */}
+      <p
+        className={cn(
+          "kv-reveal",
+          "mt-4 text-[clamp(1.25rem,1.9vw,1.75rem)] leading-tight font-medium tracking-[-0.01em] text-paper md:mt-5",
+        )}
+        style={delay(120)}
+      >
+        {profile.role}
+      </p>
+      <p
+        className={cn(
+          "kv-reveal",
+          "mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(0.9375rem,1.15vw,1.0625rem)] text-mist",
+        )}
+        style={delay(200)}
+      >
+        <span aria-hidden="true" className="inline-block size-[7px] bg-signal" />
+        <span>{profile.credentials}</span>
+        <span aria-hidden="true" className="text-ash">
+          ·
+        </span>
+        <span>{profile.location}</span>
+      </p>
       <PulseTrace
-        className={cn("kv-reveal", "mt-6 md:mt-8")}
+        className={cn("kv-reveal", animate ? "mt-5" : "mt-6 md:mt-8")}
         play={decision === "done"}
+        slim={animate}
       />
     </>
   );
 }
 
+/** The intro sentence, then the two things a recruiter wants next: the resume and a way to write. */
 function Intro({ className }: { className?: string }) {
   return (
-    <p
-      className={cn(
-        "kv-reveal",
-        "max-w-[50ch] text-[1.0625rem] leading-[1.6] text-paper/90",
-        className,
-      )}
-      style={delay(360)}
-    >
-      {profile.intro}
-    </p>
+    <div className={cn("kv-reveal", "max-w-[50ch]", className)} style={delay(360)}>
+      <p className="text-[1.0625rem] leading-[1.6] text-paper/90">{profile.intro}</p>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <a href={profile.resumeHref} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}>
+          Resume
+          <span className="visually-hidden"> (PDF, opens in a new tab)</span>
+        </a>
+        <a href={`mailto:${profile.email}`} className={buttonClass("secondary")}>
+          Email me
+        </a>
+      </div>
+    </div>
   );
 }
 
@@ -318,9 +330,12 @@ const TRACE_PATH = (() => {
 function PulseTrace({
   className,
   play,
+  slim = false,
 }: {
   className?: string;
   play: boolean;
+  /** Over the 3D scene: a thinner trace and no caption, so the timing screen below stays clear. */
+  slim?: boolean;
 }) {
   return (
     <figure
@@ -330,7 +345,10 @@ function PulseTrace({
       <svg
         viewBox={`0 0 ${TRACE_W} ${TRACE_H}`}
         preserveAspectRatio="none"
-        className="kv-pulse block h-[clamp(2.75rem,5vw,4rem)] w-full overflow-visible"
+        className={cn(
+          "kv-pulse block w-full overflow-visible",
+          slim ? "h-[clamp(1.75rem,3vw,2.5rem)]" : "h-[clamp(2.75rem,5vw,4rem)]",
+        )}
         data-play={play}
         aria-hidden="true"
       >
@@ -365,12 +383,14 @@ function PulseTrace({
           className="kv-pulse-line"
         />
       </svg>
-      <figcaption className="label mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-mist">
-        <span className="whitespace-nowrap">Raw pulse</span>
-        <span className="whitespace-nowrap">
-          Band-pass 0.5 to 4 Hz · clean beats
-        </span>
-      </figcaption>
+      {slim ? null : (
+        <figcaption className="label mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-mist">
+          <span className="whitespace-nowrap">Raw pulse</span>
+          <span className="whitespace-nowrap">
+            Band-pass 0.5 to 4 Hz · clean beats
+          </span>
+        </figcaption>
+      )}
     </figure>
   );
 }

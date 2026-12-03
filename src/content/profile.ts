@@ -35,19 +35,19 @@ export const profile: Profile = {
     },
   ],
   role: "Software engineer · ML and backends",
+  // From src/content/experience.ts: Amazon (Jul to Dec 2026) and Samsung R&D Institute India (Jan to Jun 2026).
+  credentials: "Interned at Amazon and Samsung R&D",
   intro:
     "When a first responder goes down, the HALO wearable my team built sends a MAYDAY within a second, with no mobile network to rely on. I also build speech models for Indian languages and payments software at Amazon.",
   // First person, from the OLD-SITE bio (personalInfo.bio) brought up to date with R-HALO.
   about: [
     "The problems I like most are the ones where models meet production constraints: messy data, delayed signals and systems that have to handle failure. I enjoy working end to end, from feature engineering and validation to serving a model through an API or a dashboard that people use. I care about clarity in code and in reasoning.",
-    "I study Computer Science and Engineering (Data Science) at BMS College of Engineering and graduate in 2027. I interned at Samsung R&D Institute India from January to June 2026, in a team working on multilingual grapheme-to-phoneme conversion for Indic text-to-speech. Then I spent July to December as a software development engineer intern at Amazon, on Shop with Points.",
+    "I study Computer Science and Engineering (Data Science) at BMS College of Engineering. I interned at Samsung R&D Institute India from January to June 2026, in a team working on multilingual grapheme-to-phoneme conversion for Indic text-to-speech. Then I spent July to December as a software development engineer intern at Amazon, on Shop with Points.",
     "From September 2025 to October 2026 I was President of DSync, the Data Science Club at BMSCE, where I ran technical workshops and peer-learning sessions on applied ML and analytics.",
   ],
   education: {
     school: "BMS College of Engineering, Bengaluru",
     degree: "B.E. Computer Science and Engineering (Data Science)",
-    periodLabel: "Oct 2023 to present",
-    graduation: "2027",
   },
   leadership: [
     {

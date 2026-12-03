@@ -6,7 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { Vector3, type Camera } from "three";
 import { cn } from "@/lib/utils";
 import { AIRTIME, CHANNEL_BUSY, HOP_LABELS } from "./journey";
-import { layoutCallouts, type CalloutBox, type CalloutInput, type LayoutOptions } from "./labelLayout";
+import { layoutCallouts, type CalloutBox, type CalloutInput, type LayoutOptions, type Rect as LayoutRect } from "./labelLayout";
 import type { HaloNodeKey } from "./parts";
 import type { RigModel } from "./rigModel";
 import { HOPS, type HaloFrame, type HopName } from "./timeline";
@@ -40,12 +40,72 @@ interface Rect {
   h: number;
 }
 
+/** How often the overlay panels are measured for the callouts to avoid, ms. */
+const OBSTACLE_EVERY_MS = 250;
+
+function shown(el: Element): boolean {
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    const cs = getComputedStyle(e);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) < 0.05) return false;
+  }
+  return true;
+}
+
+/**
+ * Screen areas the part callouts keep off, in canvas pixels: anything marked
+ * data-callout-avoid, the timing tower, and on the home page the HALO
+ * chapter's copy (as one block) and each of its cards.
+ */
+function measureObstacles(canvas: HTMLCanvasElement, out: LayoutRect[]): void {
+  out.length = 0;
+  const c = canvas.getBoundingClientRect();
+  const push = (left: number, top: number, right: number, bottom: number) => {
+    if (right - left < 1 || bottom - top < 1 || right < c.left || left > c.right || bottom < c.top || top > c.bottom) return;
+    out.push({ x: left - c.left, y: top - c.top, w: right - left, h: bottom - top });
+  };
+  const pushEl = (el: Element) => {
+    if (!shown(el)) return;
+    const r = el.getBoundingClientRect();
+    push(r.left, r.top, r.right, r.bottom);
+  };
+  document.querySelectorAll("[data-callout-avoid], .kv-tower").forEach(pushEl);
+  const section = document.getElementById("chapter-halo");
+  if (!section) return;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  section.querySelectorAll("h2, p, a, button").forEach((el) => {
+    if (el.closest("aside") || !shown(el)) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    x0 = Math.min(x0, r.left);
+    y0 = Math.min(y0, r.top);
+    x1 = Math.max(x1, r.right);
+    y1 = Math.max(y1, r.bottom);
+  });
+  if (x1 > x0) push(x0, y0, x1, y1);
+  section.querySelectorAll("aside > *").forEach(pushEl);
+}
+
 function project(world: Vector3, camera: Camera, w: number, h: number, out: { x: number; y: number; front: boolean }) {
   tmp.copy(world).project(camera);
   out.x = (tmp.x * 0.5 + 0.5) * w;
   out.y = (-tmp.y * 0.5 + 0.5) * h;
   out.front = tmp.z < 1 && tmp.z > -1;
   return out;
+}
+
+/**
+ * A ref that keeps its element when React detaches it. CanvasDom unmounts a
+ * replaced root after the new one has rendered (Strict Mode mounts effects
+ * twice in development), and that late detach would otherwise clear refs the
+ * new root already filled.
+ */
+function keep<T>(ref: { current: T | null }) {
+  return (el: T | null) => {
+    if (el) ref.current = el;
+  };
 }
 
 /**
@@ -79,7 +139,7 @@ function CanvasDom({ children }: { children: ReactNode }) {
 }
 
 export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObject<RigRuntime | null> }) {
-  const { size, camera } = useThree();
+  const { size, camera, gl } = useThree();
   const labelEls = useRef<(HTMLDivElement | null)[]>([]);
   const lineEls = useRef<(SVGLineElement | null)[]>([]);
   const dotEls = useRef<(SVGCircleElement | null)[]>([]);
@@ -90,13 +150,17 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
   const sizes = useRef<{ w: number; h: number }[]>([]);
   const items = useRef<CalloutInput[]>([]);
   const boxes = useRef<CalloutBox[]>([]);
+  // what is on screen: positions glide to the layout's, labels fade when they give way
+  const drawn = useRef<{ x: number; y: number; fade: number }[]>([]);
+  const obstacles = useRef<LayoutRect[]>([]);
+  const obstaclesAt = useRef(-Infinity);
   const scratch = useRef({ x: 0, y: 0, front: true });
   const world = useRef(new Vector3());
   const compactRef = useRef<boolean | null>(null);
   const layoutOpts = useRef<LayoutOptions>({ width: 1, height: 1, ...WIDE_LAYOUT });
   const hopSizes = useRef<Partial<Record<HopName, { w: number; h: number }>>>({});
   const hopOrder = useRef<HopName[]>([...HOPS]);
-  const hopHide = useRef<Record<HopName, number>>({ espnow: 0, lora: 0, usb: 0, handoff: 0 });
+  const hopHide = useRef<Record<HopName, number>>({ espnow: 0, lora: 0, handoff: 0 });
   const placed = useRef<Rect[]>(HOPS.map(() => ({ x: 0, y: 0, w: 0, h: 0 })));
   const readoutSize = useRef<{ w: number; h: number } | null>(null);
 
@@ -119,7 +183,7 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
   useFrame((_, dt) => {
     const rt = runtime.current;
     const root = rootEl.current;
-    if (!rt || !root) return;
+    if (!rt || !root || !root.isConnected) return;
     const W = size.width;
     const H = size.height;
     const anyCallout = callouts.some((c) => rt.callouts[c.node] > 0.01);
@@ -155,7 +219,7 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
       c.object.localToWorld(world.current.copy(c.anchor));
       const s = project(world.current, camera, W, H, scratch.current);
       const sz = sizes.current[i] ?? { w: 150, h: 34 };
-      list[i] = { ax: s.x, ay: s.y, cx: 0, w: sz.w, h: sz.h, visible: s.front && rt.callouts[c.node] > 0.01 };
+      list[i] = { ax: s.x, ay: s.y, cx: 0, w: sz.w, h: sz.h, visible: s.front && rt.callouts[c.node] > 0.01, rank: c.meta?.rank ?? 0, avoid: s.front };
       centres[c.node].sum += s.x;
       centres[c.node].n += 1;
     }
@@ -163,22 +227,42 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
       const cn_ = centres[callouts[i].node];
       list[i].cx = cn_.n ? cn_.sum / cn_.n : W / 2;
     }
+    const now = performance.now();
+    if (anyCallout && now - obstaclesAt.current > OBSTACLE_EVERY_MS) {
+      obstaclesAt.current = now;
+      measureObstacles(gl.domElement, obstacles.current);
+    }
+    layoutOpts.current.obstacles = obstacles.current;
+    layoutOpts.current.leaderY = compact ? undefined : 11;
     layoutCallouts(list, layoutOpts.current, boxes.current);
+    const glide = 1 - Math.exp(-dt * 14);
+    const fadeRate = 1 - Math.exp(-dt * 10);
     for (let i = 0; i < callouts.length; i++) {
       const el = labelEls.current[i];
       const line = lineEls.current[i];
       const dot = dotEls.current[i];
       const it = list[i];
       const b = boxes.current[i];
-      const o = it.visible ? rt.callouts[callouts[i].node] : 0;
+      const d = (drawn.current[i] ??= { x: b.x, y: b.y, fade: 0 });
+      const on = it.visible && !b.hidden;
+      // a label coming back starts where the layout puts it; one on screen glides there
+      if (on && d.fade < 0.02) {
+        d.x = b.x;
+        d.y = b.y;
+      } else if (on) {
+        d.x += (b.x - d.x) * glide;
+        d.y += (b.y - d.y) * glide;
+      }
+      d.fade += ((on ? 1 : 0) - d.fade) * fadeRate;
+      const o = it.visible ? rt.callouts[callouts[i].node] * d.fade : 0;
       if (el) {
         el.style.opacity = String(o);
-        el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0)`;
+        el.style.transform = `translate3d(${d.x.toFixed(1)}px, ${d.y.toFixed(1)}px, 0)`;
         el.dataset.side = b.side < 0 ? "left" : "right";
       }
       if (line && dot) {
-        const ex = b.side < 0 ? b.x + it.w + 4 : b.x - 4;
-        const ey = b.y + (compact ? it.h / 2 : 11);
+        const ex = b.side < 0 ? d.x + it.w + 4 : d.x - 4;
+        const ey = d.y + (compact ? it.h / 2 : 11);
         line.setAttribute("x1", it.ax.toFixed(1));
         line.setAttribute("y1", it.ay.toFixed(1));
         line.setAttribute("x2", ex.toFixed(1));
@@ -257,13 +341,13 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
 
   return (
     <CanvasDom>
-      <div ref={rootEl} className="group pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true" style={{ visibility: "hidden" }}>
+      <div ref={keep(rootEl)} className="group pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true" style={{ visibility: "hidden" }}>
         <svg className="absolute inset-0 h-full w-full overflow-visible">
           {callouts.map((c, i) => (
             <g key={c.id}>
               <line
                 ref={(el) => {
-                  lineEls.current[i] = el;
+                  if (el) lineEls.current[i] = el;
                 }}
                 className="stroke-ash"
                 strokeWidth={1}
@@ -271,7 +355,7 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
               />
               <circle
                 ref={(el) => {
-                  dotEls.current[i] = el;
+                  if (el) dotEls.current[i] = el;
                 }}
                 r={2.5}
                 className="fill-paper"
@@ -284,7 +368,7 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
           <div
             key={c.id}
             ref={(el) => {
-              labelEls.current[i] = el;
+              if (el) labelEls.current[i] = el;
             }}
             className="absolute left-0 top-0 whitespace-nowrap rounded-xs bg-night/70 px-1.5 py-1 data-[side=left]:text-right"
             style={{ opacity: 0, willChange: "transform, opacity" }}
@@ -297,7 +381,7 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
           <div
             key={h}
             ref={(el) => {
-              hopEls.current[h] = el;
+              if (el) hopEls.current[h] = el;
             }}
             className="absolute left-0 top-0 whitespace-nowrap rounded-xs border border-rule-strong bg-night/80 px-2 py-1.5"
             style={{ opacity: 0, willChange: "transform, opacity" }}
@@ -307,7 +391,7 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
           </div>
         ))}
         <div
-          ref={readoutEl}
+          ref={keep(readoutEl)}
           className="absolute left-0 top-0 w-[244px] rounded-xs border border-rule-strong bg-night/85 px-3 py-2.5 group-data-[compact=true]:w-[236px] group-data-[compact=true]:px-2.5 group-data-[compact=true]:py-2"
           style={{ opacity: 0, willChange: "transform, opacity" }}
         >
@@ -320,7 +404,7 @@ export function HaloOverlay({ rig, runtime }: { rig: RigModel; runtime: RefObjec
                   <span className="relative h-[5px] overflow-hidden rounded-xs bg-panel-2">
                     <span
                       ref={(el) => {
-                        barEls.current[g * 2 + r] = el;
+                        if (el) barEls.current[g * 2 + r] = el;
                       }}
                       className={cn("absolute inset-0 origin-left", r === 0 ? "bg-ash" : "bg-signal")}
                       style={{ transform: "scaleX(0)" }}

@@ -2,108 +2,50 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useState } from "react";
 import { chapterById } from "@/content/chapters";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
-import { LeadershipAwards } from "./ProfileBoard";
+import type { ExperienceItem } from "@/content/types";
 import { ArrowRight } from "@/components/icons";
 import { textLinkClass } from "@/components/ui";
 import { chapterElementId } from "@/lib/ActionRouter";
 import { SignalText } from "@/lib/motion/SignalText";
 import { cn } from "@/lib/utils";
 import { Grid } from "../Grid";
-import { datePosition, monthEnd, monthStart, parsePeriodLabel, yearCells } from "../stints";
 
-/* ------------------------------------------------------------------ */
-/* Data: everything comes from src/content                             */
-/* ------------------------------------------------------------------ */
+/**
+ * Experience: one card per internship, newest first and impact first. Each
+ * card opens with three numbers from its resume bullets, then the bullets
+ * and the stack. Leadership and awards stay folded behind the DSync row.
+ */
 
-type StintId = "degree" | "dsync" | "samsung" | "amazon";
-type Lane = "race" | "stints" | "club";
-
-interface Stint {
-  id: StintId;
-  lane: Lane;
-  /** Short name on the chart. */
-  name: string;
-  period: string;
-  start: number;
-  /** Where the solid part ends. For the degree that is "now"; the rest is drawn dashed. */
-  end: number;
+interface Impact {
+  value: string;
+  unit?: string;
+  /** What the number measures, in plain words. */
+  label: string;
 }
 
-const samsung = experience.find((e) => e.id === "samsung");
-const amazon = experience.find((e) => e.id === "amazon");
-const dsync = profile.leadership.find((l) => l.org.startsWith("DSync"));
-const degreePeriod = parsePeriodLabel(profile.education.periodLabel);
-const dsyncPeriod = dsync ? parsePeriodLabel(dsync.periodLabel) : null;
+/** Headline numbers per role, each taken from a resume bullet in src/content/experience.ts. */
+const IMPACT: Readonly<Record<string, readonly Impact[]>> = {
+  amazon: [
+    { value: "0", unit: "failed requests", label: "Live payments migration, with 0 minutes of outage" },
+    { value: "50K–120K", label: "GDPR deletion requests handled a day" },
+    { value: "34 of 65", label: "Alarms per stage that watched missing metrics, rebuilt on real ones" },
+  ],
+  samsung: [
+    { value: "0.03", unit: "%", label: "Phoneme error rate on 5,476 test words in 3 languages" },
+    { value: "31.6", unit: "%", label: "Fewer phoneme classes, 57 folded into 39" },
+    { value: "6", unit: "models", label: "Voices compared on 176 utterances, no significant quality change" },
+  ],
+};
 
-function buildStints(): Stint[] {
-  const out: Stint[] = [];
-  if (degreePeriod) {
-    out.push({
-      id: "degree",
-      lane: "race",
-      name: profile.education.school.split(",")[0],
-      period: `${profile.education.periodLabel}, graduating ${profile.education.graduation}`,
-      start: monthStart(degreePeriod.start),
-      end: 1,
-    });
-  }
-  if (dsync && dsyncPeriod?.end) {
-    out.push({
-      id: "dsync",
-      lane: "club",
-      name: dsync.org.split(",")[0],
-      period: dsync.periodLabel,
-      start: monthStart(dsyncPeriod.start),
-      end: monthEnd(dsyncPeriod.end),
-    });
-  }
-  for (const e of [samsung, amazon]) {
-    if (!e) continue;
-    out.push({
-      id: e.id,
-      lane: "stints",
-      // "Samsung R&D Institute India" is too long for a six-month bar; the panel has the full name.
-      name: e.org.split(" ")[0],
-      period: e.periodLabel,
-      start: monthStart(e.start),
-      end: monthEnd(e.end),
-    });
-  }
-  return out;
-}
-
-const STINTS = buildStints();
-const LANES: readonly { id: Lane; label: string }[] = [
-  { id: "race", label: "Degree" },
-  { id: "club", label: "Club" },
-  { id: "stints", label: "Internships" },
-];
-
-/* "Now", read on the client only (the server render has no marker). */
-function subscribeMinute(fn: () => void) {
-  const t = window.setInterval(fn, 60_000);
-  return () => window.clearInterval(t);
-}
-const currentMinute = () => Math.floor(Date.now() / 60_000);
-const noMinute = () => null;
-
-function useNowPosition(): number | null {
-  const minute = useSyncExternalStore(subscribeMinute, currentMinute, noMinute);
-  return minute === null ? null : datePosition(new Date(minute * 60_000));
-}
-
-/* ------------------------------------------------------------------ */
-/* Chapter                                                             */
-/* ------------------------------------------------------------------ */
+const ORDER = ["amazon", "samsung"] as const;
+const jobs = ORDER.map((id) => experience.find((e) => e.id === id)).filter((j): j is ExperienceItem => Boolean(j));
 
 export function Experience({ full, still }: { full: boolean; still?: string }) {
-  const [open, setOpen] = useState<StintId | null>("amazon");
   const baseId = useId();
-  const panelId = (id: StintId) => `${baseId}-${id}`;
   const chapter = chapterById.experience;
 
   return (
@@ -116,7 +58,7 @@ export function Experience({ full, still }: { full: boolean; still?: string }) {
         <div
           className={cn(
             "col-span-full",
-            full && "rounded-xs border border-rule bg-night/90 px-5 py-8 sm:px-8 md:px-10 md:py-10",
+            full && "rounded-xs border border-rule bg-night/92 px-5 py-8 sm:px-8 md:px-10 md:py-12",
           )}
         >
           <p className="label flex items-center gap-3 text-ash">
@@ -124,14 +66,13 @@ export function Experience({ full, still }: { full: boolean; still?: string }) {
             <span aria-hidden="true" className="h-px w-8 bg-rule-strong" />
             <span>{chapter.kicker}</span>
           </p>
-          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-            <h2 id={`${baseId}-title`} className="text-headline font-semibold text-paper">
-              <SignalText text="Experience" />
-            </h2>
-            <p className="max-w-[44ch] text-sm leading-relaxed text-mist">
-              The degree runs across this chart like a race, and each internship is a stint inside it. Select a bar for the details.
-            </p>
-          </div>
+          <h2 id={`${baseId}-title`} className="mt-4 text-headline font-semibold text-paper">
+            <SignalText text="Experience" />
+          </h2>
+          <p className="mt-5 max-w-[60ch] text-[1.125rem] leading-[1.6] text-mist">
+            Two internships in 2026: speech models at Samsung R&amp;D, then Shop with Points at Amazon, where I launched
+            a feature and moved a live payments service without a single failed request.
+          </p>
 
           {!full && still ? (
             <figure className="relative mt-10 aspect-[21/9] overflow-hidden rounded-xs border border-rule">
@@ -139,342 +80,141 @@ export function Experience({ full, still }: { full: boolean; still?: string }) {
             </figure>
           ) : null}
 
-          <StintChart open={open} onToggle={(id) => setOpen((cur) => (cur === id ? null : id))} panelId={panelId} />
-
-          <div className="mt-8">
-            {STINTS.map((s) => (
-              <StintPanel key={s.id} stint={s} id={panelId(s.id)} hidden={open !== s.id} />
+          <div className="mt-10 grid gap-6 md:mt-12">
+            {jobs.map((job) => (
+              <RoleCard key={job.id} job={job} />
             ))}
+            <LeadershipRow />
           </div>
-
-          <LeadershipAwards className="mt-12" />
         </div>
       </Grid>
     </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Chart                                                               */
-/* ------------------------------------------------------------------ */
-
-const span = (start: number, end: number): CSSProperties => ({
-  left: `${start * 100}%`,
-  width: `${Math.max(0, end - start) * 100}%`,
-});
-
-function StintChart({
-  open,
-  onToggle,
-  panelId,
-}: {
-  open: StintId | null;
-  onToggle: (id: StintId) => void;
-  panelId: (id: StintId) => string;
-}) {
-  const now = useNowPosition();
-  const years = yearCells();
-
-  // Left and right arrows move between the four stint buttons in time order.
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-stint]"));
-    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (i < 0) return;
-    e.preventDefault();
-    const next = buttons[(i + (e.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length];
-    next.focus();
-  };
-
-  const ordered = [...STINTS].sort((a, b) => a.start - b.start);
-
+function RoleCard({ job }: { job: ExperienceItem }) {
+  const titleId = useId();
+  const impact = IMPACT[job.id] ?? [];
   return (
-    <div className="mt-10" onKeyDown={onKeyDown} role="group" aria-label="Stints from 2023 to 2027">
-      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-5">
-        {/* Year axis */}
-        <div aria-hidden="true" />
-        <div aria-hidden="true" className="relative h-6 border-b border-rule">
-          {years.map((y) => (
-            <span
-              key={y.year}
-              className="label absolute top-0 border-l border-rule pl-2 text-ash tabular"
-              style={{ left: `${y.start * 100}%` }}
-            >
-              {y.year}
-            </span>
+    <article
+      aria-labelledby={titleId}
+      className="grid gap-x-10 gap-y-8 rounded-xs border border-rule bg-night p-6 md:p-8 lg:grid-cols-12"
+    >
+      <header className="lg:col-span-4">
+        <p className="label text-signal">{job.org}</p>
+        <h3
+          id={titleId}
+          className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.02em] text-paper"
+        >
+          {job.role}
+        </h3>
+        <p className="mt-2 text-[1.0625rem] leading-snug text-mist">{job.team}</p>
+        <p className="mt-4 font-mono text-[0.9375rem] text-ash">{job.periodLabel}</p>
+        <ul aria-label="Stack" className="mt-6 flex flex-wrap gap-1.5">
+          {job.tags.map((t) => (
+            <li key={t} className="rounded-xs border border-rule px-2 py-1 font-mono text-[0.75rem] text-mist">
+              {t}
+            </li>
           ))}
-        </div>
+        </ul>
+        {job.project ? (
+          <Link href={`/work/${job.project}`} className={cn(textLinkClass, "mt-6 inline-flex items-center gap-2 text-[0.9375rem]")}>
+            The G2P case study
+            <ArrowRight />
+          </Link>
+        ) : null}
+      </header>
 
-        {LANES.map((lane) => (
-          <Lane key={lane.id} label={lane.label}>
-            {/* Year lines */}
-            {years.slice(1).map((y) => (
-              <span
-                key={y.year}
-                aria-hidden="true"
-                className="absolute inset-y-0 w-px bg-rule/70"
-                style={{ left: `${y.start * 100}%` }}
-              />
+      <div className="min-w-0 lg:col-span-8">
+        {impact.length ? (
+          <dl className="grid gap-px overflow-hidden rounded-xs border border-rule bg-rule sm:grid-cols-3">
+            {impact.map((m) => (
+              <div key={m.label} className="flex flex-col bg-night p-4 md:p-5">
+                {/* The label comes first for screen readers; the number shows first. */}
+                <dt className="order-2 mt-2.5 text-[0.9375rem] leading-snug text-mist">{m.label}</dt>
+                <dd className="order-1 flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="font-mono text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none text-paper tabular">{m.value}</span>
+                  {m.unit ? <span className="font-mono text-[0.9375rem] text-mist">{m.unit}</span> : null}
+                </dd>
+              </div>
             ))}
-            {ordered
-              .filter((s) => s.lane === lane.id)
-              .map((s) => (
-                <StintBar
-                  key={s.id}
-                  stint={s}
-                  now={now}
-                  open={open === s.id}
-                  controls={panelId(s.id)}
-                  onToggle={() => onToggle(s.id)}
-                />
-              ))}
-            {now !== null ? (
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 w-px bg-signal/80"
-                style={{ left: `${now * 100}%` }}
-              />
-            ) : null}
-          </Lane>
-        ))}
+          </dl>
+        ) : null}
+        <ul className="mt-7 grid gap-3.5">
+          {job.bullets.map((b) => (
+            <li key={b.slice(0, 40)} className="relative pl-5 text-[1.0625rem] leading-[1.6] text-paper/90">
+              <span aria-hidden="true" className="absolute top-[0.62em] left-0 size-1.5 bg-signal" />
+              {b}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  );
+}
 
-        <div aria-hidden="true" />
-        <div aria-hidden="true" className="relative h-6">
-          {now !== null ? (
-            <span className="label absolute top-2 -translate-x-1/2 text-signal" style={{ left: `${now * 100}%` }}>
-              Now
+/** DSync, collapsed: the other leadership roles and the awards open from it. */
+function LeadershipRow() {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const dsync = profile.leadership.find((l) => l.org.startsWith("DSync"));
+  if (!dsync) return null;
+  const others = profile.leadership.filter((l) => l !== dsync);
+
+  return (
+    <section aria-labelledby={`${id}-title`} className="rounded-xs border border-rule bg-night">
+      <h3 id={`${id}-title`}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-panel`}
+          onClick={() => setOpen((v) => !v)}
+          className="group flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-4 p-6 text-left md:p-8"
+        >
+          <span className="min-w-0">
+            <span className="label block text-signal">Leadership</span>
+            <span className="mt-3 block text-[clamp(1.25rem,1.8vw,1.5rem)] leading-snug font-semibold text-paper">
+              {dsync.role}, {dsync.org}
             </span>
-          ) : null}
+            <span className="mt-2 block font-mono text-[0.9375rem] text-ash">{dsync.periodLabel}</span>
+          </span>
+          <span className="label inline-flex items-center gap-2 text-mist transition-colors group-hover:text-paper">
+            {open ? "Hide" : "Leadership and awards"}
+            <span aria-hidden="true" className={cn("inline-block transition-transform duration-300", open && "rotate-180")}>
+              ▾
+            </span>
+          </span>
+        </button>
+      </h3>
+      <div id={`${id}-panel`} hidden={!open} className="border-t border-rule px-6 pt-6 pb-8 md:px-8">
+        <p className="max-w-[62ch] text-[1.0625rem] leading-[1.6] text-paper/90">{dsync.note}</p>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          <div>
+            <h4 className="label text-ash">Also at BMSCE</h4>
+            <ul className="mt-4 grid gap-5">
+              {others.map((l) => (
+                <li key={`${l.role}-${l.org}`}>
+                  <p className="text-[1.0625rem] leading-snug text-paper">
+                    {l.role}, {l.org}
+                  </p>
+                  <p className="mt-1 font-mono text-sm text-ash">{l.periodLabel}</p>
+                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-mist">{l.note}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4 className="label text-ash">Awards</h4>
+            <ul className="mt-4 grid gap-4">
+              {profile.awards.map((a) => (
+                <li key={a} className="text-[1.0625rem] leading-snug text-paper">
+                  {a}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Lane({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <div className="label flex h-14 items-center text-mist">{label}</div>
-      <div className="relative h-14 border-b border-rule/70">{children}</div>
-    </>
-  );
-}
-
-function StintBar({
-  stint,
-  now,
-  open,
-  controls,
-  onToggle,
-}: {
-  stint: Stint;
-  now: number | null;
-  open: boolean;
-  controls: string;
-  onToggle: () => void;
-}) {
-  const label = `${stint.name}, ${stint.period}`;
-  if (stint.lane === "race") {
-    // The race bar: solid up to now, dashed for the laps still to run, finish flag at the end.
-    const solidEnd = now === null ? stint.end : Math.min(stint.end, Math.max(stint.start, now));
-    return (
-      <button
-        type="button"
-        data-stint={stint.id}
-        aria-expanded={open}
-        aria-controls={controls}
-        aria-label={label}
-        onClick={onToggle}
-        className="group absolute inset-y-0 my-auto flex h-9 items-center"
-        style={span(stint.start, stint.end)}
-      >
-        <span
-          className={cn(
-            "absolute inset-y-0 left-0 my-auto h-2 rounded-xs transition-colors",
-            open ? "bg-signal" : "bg-mist/70 group-hover:bg-paper",
-          )}
-          style={{ width: `${((solidEnd - stint.start) / (stint.end - stint.start)) * 100}%` }}
-        />
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-y-0 right-0 my-auto h-0 border-t-2 border-dashed",
-            open ? "border-signal/70" : "border-rule-strong group-hover:border-mist",
-          )}
-          style={{ left: `${((solidEnd - stint.start) / (stint.end - stint.start)) * 100}%` }}
-        />
-        <Chequer />
-        <span
-          className={cn(
-            "label absolute -top-0.5 left-0 hidden whitespace-nowrap transition-colors sm:block",
-            open ? "text-signal" : "text-mist group-hover:text-paper",
-          )}
-        >
-          {stint.name}
-        </span>
-      </button>
-    );
-  }
-
-  if (stint.lane === "club") {
-    return (
-      <button
-        type="button"
-        data-stint={stint.id}
-        aria-expanded={open}
-        aria-controls={controls}
-        aria-label={label}
-        onClick={onToggle}
-        className="group absolute inset-y-0 my-auto h-9"
-        style={span(stint.start, stint.end)}
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-x-0 top-1/2 h-px transition-colors",
-            open ? "bg-signal" : "bg-mist/70 group-hover:bg-paper",
-          )}
-        />
-        <span
-          aria-hidden="true"
-          className={cn("absolute top-1/2 left-0 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45", open ? "bg-signal" : "bg-mist group-hover:bg-paper")}
-        />
-        <span
-          aria-hidden="true"
-          className={cn("absolute top-1/2 right-0 size-2 translate-x-1/2 -translate-y-1/2 rotate-45", open ? "bg-signal" : "bg-mist group-hover:bg-paper")}
-        />
-        <span
-          className={cn(
-            "label absolute -top-1 left-3 whitespace-nowrap transition-colors",
-            open ? "text-signal" : "text-mist group-hover:text-paper",
-          )}
-        >
-          {stint.name}
-        </span>
-      </button>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      data-stint={stint.id}
-      aria-expanded={open}
-      aria-controls={controls}
-      aria-label={label}
-      onClick={onToggle}
-      className={cn(
-        "absolute inset-y-0 my-auto flex h-9 items-center justify-center overflow-hidden rounded-xs border px-1 transition-colors",
-        open
-          ? "border-signal bg-signal text-night"
-          : "border-rule-strong bg-panel-2 text-paper hover:border-mist hover:bg-panel",
-      )}
-      style={span(stint.start, stint.end)}
-    >
-      <span className="label hidden truncate sm:inline">{stint.name}</span>
-      <span aria-hidden="true" className="label sm:hidden">
-        {stint.name.slice(0, 1)}
-      </span>
-    </button>
-  );
-}
-
-/** A small chequered flag on a pole at the end of the race bar. */
-function Chequer() {
-  const cells = [];
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 4; col++) {
-      if ((row + col) % 2 === 0) cells.push(<rect key={`${row}-${col}`} x={2 + col * 3} y={row * 3} width="3" height="3" />);
-    }
-  }
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 14 18"
-      width="14"
-      height="18"
-      className="absolute right-0 bottom-1/2 translate-x-[1px] fill-paper text-mist"
-    >
-      <rect x="0" y="0" width="1" height="18" className="fill-current" />
-      <rect x="2" y="0" width="12" height="9" className="fill-night" />
-      {cells}
-      <rect x="2" y="0" width="12" height="9" className="fill-none stroke-mist" strokeWidth="0.5" />
-    </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Panels                                                              */
-/* ------------------------------------------------------------------ */
-
-function StintPanel({ stint, id, hidden }: { stint: Stint; id: string; hidden: boolean }) {
-  return (
-    <div id={id} hidden={hidden} className="border-t border-rule pt-6">
-      {stint.id === "amazon" && amazon ? <JobPanel job={amazon} /> : null}
-      {stint.id === "samsung" && samsung ? <JobPanel job={samsung} /> : null}
-      {stint.id === "degree" ? <DegreePanel /> : null}
-      {stint.id === "dsync" && dsync ? (
-        <PanelBody title={`${dsync.role}, ${dsync.org}`} meta={dsync.periodLabel}>
-          <p className="max-w-[70ch] text-[0.9375rem] leading-relaxed text-mist">{dsync.note}</p>
-        </PanelBody>
-      ) : null}
-    </div>
-  );
-}
-
-function PanelBody({ title, meta, children }: { title: string; meta: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-x-10 gap-y-5 md:grid-cols-12">
-      <div className="md:col-span-4">
-        <h3 className="text-xl leading-snug font-medium text-paper">{title}</h3>
-        <p className="label mt-2.5 text-ash">{meta}</p>
-      </div>
-      <div className="md:col-span-8">{children}</div>
-    </div>
-  );
-}
-
-function JobPanel({ job }: { job: (typeof experience)[number] }) {
-  const project = job.project;
-  return (
-    <PanelBody title={`${job.role}, ${job.org}`} meta={[job.team, job.periodLabel].filter(Boolean).join(" · ")}>
-      <ul className="grid gap-3">
-        {job.bullets.map((b) => (
-          <li key={b} className="grid grid-cols-[0.75rem_minmax(0,1fr)] gap-2 text-[0.9375rem] leading-relaxed text-mist">
-            <span aria-hidden="true" className="mt-[0.7em] h-px w-2 bg-ash" />
-            <span>{b}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="label mt-5 flex flex-wrap gap-x-3 gap-y-1.5 text-ash">
-        {job.tags.map((t) => (
-          <span key={t}>{t}</span>
-        ))}
-      </p>
-      {project ? (
-        <Link href={`/work/${project}`} className={cn(textLinkClass, "mt-5 inline-flex items-center gap-2 text-sm")}>
-          The G2P case study
-          <ArrowRight />
-        </Link>
-      ) : null}
-    </PanelBody>
-  );
-}
-
-function DegreePanel() {
-  const e = profile.education;
-  return (
-    <PanelBody title={e.school} meta={e.periodLabel}>
-      <dl className="grid gap-px overflow-hidden rounded-xs border border-rule bg-rule sm:grid-cols-[2fr_1fr]">
-        <div className="bg-night p-4">
-          <dt className="label text-ash">Degree</dt>
-          <dd className="mt-2 text-[0.9375rem] leading-snug text-paper">{e.degree}</dd>
-        </div>
-        <div className="bg-night p-4">
-          <dt className="label text-ash">Graduation</dt>
-          <dd className="mt-2 font-mono text-2xl leading-none text-paper tabular">{e.graduation}</dd>
-        </div>
-      </dl>
-    </PanelBody>
+    </section>
   );
 }

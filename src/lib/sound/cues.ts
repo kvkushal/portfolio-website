@@ -24,7 +24,6 @@ export const CUE_IDS = [
   "lora-packet",
   "hop-espnow",
   "hop-lora",
-  "hop-usb",
   "hop-screen",
   "halo-fall",
   "halo-still",
@@ -407,23 +406,6 @@ export const CUES: Readonly<Record<CueId, CueDef>> = {
       tone(v, bp, c.t, pts, { peak: db(-26), attack: 0.008, hold, decay: 0.03 });
       // the faint floor of an open channel under it
       noise(v, g, c.t, { peak: db(-47), attack: 0.02, hold: LORA_AIRTIME_S - 0.05, decay: 0.05 }, [["highpass", 500, 0.7], ["lowpass", 3000, 0.7]], c);
-    },
-  },
-  "hop-usb": {
-    id: "hop-usb",
-    group: "HALO packet",
-    label: "Journey: to the backend",
-    trigger: "Scrolling the packet from the gateway to the laptop (3D tier)",
-    sound: "A very quiet burst of serial-line ticks",
-    bus: "sfx",
-    target: -38,
-    build(c, v, out) {
-      const g = level(c, v, out, 7.7);
-      const bits = [1, 0, 1, 1, 0, 1, 0, 0, 1, 1];
-      bits.forEach((b, i) => {
-        if (!b) return;
-        noise(v, g, c.t + i * 0.0062, { peak: db(-36), attack: 0.001, decay: 0.006 }, [["bandpass", 3600, 3]], c);
-      });
     },
   },
   "hop-screen": {

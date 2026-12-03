@@ -1,4 +1,4 @@
-"""Back wall: workbench with ESD mat, laptop, phone stand, task lamp, tool panel,
+"""Back wall: workbench with ESD mat, phone stand, task lamp, tool panel,
 shelving, tool cabinet and wall services."""
 
 from __future__ import annotations
@@ -115,59 +115,11 @@ def build_bench(ctx: Ctx) -> None:
     join(strip, "Power_strip")
     box("LED_strip_switch", (0.09, ps_y + 0.0235, BZ0 + 0.035), (0.022, 0.004, 0.014), lib["led_red"], ctx.col("leds"), 0.0015, lm=None, role="led")
 
-    build_laptop(ctx)
     build_phone(ctx)
     build_bench_props(ctx)
 
     # Anchor: centre of the clear 1.2 x 0.6 m area on the mat.
     empty("ANCHOR_HALO", C.ANCHOR_HALO, ctx.col("anchors"))
-
-
-def build_laptop(ctx: Ctx) -> None:
-    lib = ctx.lib
-    col = ctx.col("bench")
-    # 14-inch class laptop with a 16:10 panel, lid open 112 degrees.
-    W, Dp, Hb = 0.312, 0.221, 0.0155
-    lid_t = 0.0058
-    open_deg = 112.0
-    pos = (-0.86, TOP, -4.6)
-    yaw = 24.0
-    base_m = Matrix.Translation(to_b(pos)) @ rot_b(yaw).to_matrix().to_4x4()
-
-    objs = [rounded_slab("Laptop_base", (0, Hb / 2, 0), (W, Hb, Dp), 0.012, lib["alu_space_grey"], col, "bench", 0.0012)]
-    objs.append(box("Laptop_kbwell", (0, Hb + 0.0002, -0.035), (0.272, 0.0006, 0.104), lib["plastic_black"], col, 0.0, lm="bench"))
-    pitch, kw = 0.0182, 0.0158
-    for r, count in enumerate((14, 14, 13, 12, 11)):
-        z = -0.08 + r * pitch
-        span = (count - 1) * pitch
-        for k in range(count):
-            objs.append(box(f"Key{r}_{k}", (-span / 2 + k * pitch, Hb + 0.0007, z), (kw, 0.0012, kw * 0.92), lib["plastic_black"], col, 0.0012, segments=1, lm="bench"))
-    objs.append(box("Key_space", (0, Hb + 0.0007, -0.08 + 5 * pitch), (0.1, 0.0012, kw * 0.92), lib["plastic_black"], col, 0.0012, segments=1, lm="bench"))
-    objs.append(box("Laptop_pad", (0, Hb + 0.0002, 0.067), (0.13, 0.0006, 0.078), lib["plastic_black_gloss"], col, 0.002, segments=1, lm="bench"))
-    base = join(objs, "Laptop_body")
-    base.matrix_world = base_m @ base.matrix_world
-
-    # Lid modelled closed (inner face down at y = 0), then opened about the hinge.
-    lid = rounded_slab("Laptop_lid", (0, lid_t / 2, 0), (W, lid_t, Dp), 0.012, lib["alu_space_grey"], col, "bench", 0.001)
-    bez = box("Laptop_bezel", (0, -0.0004, 0), (W - 0.004, 0.0008, Dp - 0.004), lib["plastic_black_gloss"], col, 0.0, lm="bench")
-    lid_obj = join([lid, bez], "Laptop_lid")
-    hinge = Vector((0.0, Dp / 2, Hb))  # back edge (web z = -Dp/2), Blender coords
-    lid_m = (
-        base_m
-        @ Matrix.Translation(hinge)
-        @ Matrix.Rotation(math.radians(-open_deg), 4, "X")
-        @ Matrix.Translation(-hinge)
-        @ Matrix.Translation(to_b((0, Hb, 0)))
-    )
-    lid_obj.matrix_world = lid_m @ lid_obj.matrix_world
-
-    # Display: 16:10 active area on the lid's inner face. Screen up = towards
-    # the free edge (web +z of the closed lid), screen normal = lid -y.
-    sw, sh = 0.2976, 0.186
-    scr = plane("SCREEN_LAPTOP", (0, 0, 0), sw, sh, lib["screen"], ctx.col("screens"), facing="+z", role="screen", lm=None, unit_uv=True)
-    scr.matrix_world = lid_m @ Matrix.Translation(to_b((0, -0.0009, 0.0065))) @ Matrix.Rotation(math.radians(90), 4, "X")
-    ctx.screens["SCREEN_LAPTOP"] = {"w": sw, "h": sh}
-    bpy.context.view_layer.update()
 
 
 def build_phone(ctx: Ctx) -> None:
@@ -234,16 +186,15 @@ def build_bench_props(ctx: Ctx) -> None:
     tape = import_model(ctx.model("measuring_tape_01"), "Tape_measure", col)
     place(tape, (-0.66, TOP, -4.9), yaw=75.0, lm="bench")
 
-    # Small parts organiser on the left behind the laptop.
+    # Small parts organiser at the back left.
     org = [box("Organiser_body", (-1.08, TOP + 0.06, -4.86), (0.24, 0.12, 0.12), lib["bin_grey"], col, 0.004, lm="bench")]
     for r in range(3):
         for k in range(4):
             org.append(box(f"Org_drawer{r}{k}", (-1.08 - 0.09 + k * 0.06, TOP + 0.022 + r * 0.038, -4.797), (0.054, 0.032, 0.006), lib["plastic_white"], col, 0.002, lm="bench"))
     join(org, "Organiser")
 
-    # Cables: laptop charger to the strip, soldering iron lead, lamp cord.
+    # Cables: soldering iron lead, lamp cord, the strip's mains lead.
     T = TOP + 0.0025
-    cable("Cable_laptop", [(-0.71, T + 0.004, -4.62), (-0.62, T, -4.7), (-0.56, T, -4.84), (-0.44, T, -4.9), (-0.38, TOP + 0.018, -4.915)], 0.0025, lib["cable_black"], col, "bench")
     cable("Cable_iron", [(0.95, TOP + 0.03, -4.775), (0.9, T, -4.72), (0.86, T, -4.78), (0.82, TOP + 0.03, -4.83)], 0.0022, lib["cable_grey"], col, "bench")
     cable("Cable_lamp", [(0.62, T, -4.9), (0.45, T, -4.93), (0.25, T, -4.93), (0.1, TOP + 0.018, -4.92)], 0.0022, lib["cable_black"], col, "bench")
     cable("Cable_strip", [(-0.43, TOP + 0.02, -4.93), (-0.5, TOP - 0.02, -4.955), (-0.5, 0.6, -4.955), (-0.5, 0.25, -4.95), (-0.5, 0.02, -4.9), (-0.3, 0.006, -4.75)], 0.004, lib["cable_black"], col, "bench")

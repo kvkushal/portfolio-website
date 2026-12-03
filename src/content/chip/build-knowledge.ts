@@ -70,7 +70,7 @@ function profileSection(p: Profile): string {
     "- Numbers at the top of the home page:",
     list(p.heroStats.map(metricLine), "  "),
     `- Based in ${p.location}.`,
-    `- Education: ${p.education.degree}, ${p.education.school}, ${p.education.periodLabel}. Graduates in ${p.education.graduation}.`,
+    `- Education: ${p.education.degree}, ${p.education.school}.`,
     `- Contact: ${contact}. Resume (PDF on this site): ${p.resumeHref}. Chip does not give out a phone number.`,
     "- Leadership:",
     list(

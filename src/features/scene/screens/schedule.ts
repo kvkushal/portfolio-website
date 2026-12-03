@@ -29,7 +29,6 @@ export const PRIME_ORDER: readonly ScreenName[] = [
   "SCREEN_TV_3",
   "SCREEN_TV_4",
   "SCREEN_PHONE",
-  "SCREEN_LAPTOP",
 ];
 
 /**
@@ -40,7 +39,7 @@ export const PRIME_ORDER: readonly ScreenName[] = [
 export const CHAPTER_SCREENS: Readonly<Partial<Record<ChapterId, readonly ScreenName[]>>> = {
   boot: ["SCREEN_TIMING"],
   hero: ["SCREEN_TIMING"],
-  halo: ["SCREEN_HALO", "SCREEN_LAPTOP"],
+  halo: ["SCREEN_HALO"],
   detectai: ["SCREEN_PHONE"],
   scamshield: ["SCREEN_MESSAGE"],
   "aadhaar-nexus": ["SCREEN_MAP"],

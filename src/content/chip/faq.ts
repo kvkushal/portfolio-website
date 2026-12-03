@@ -29,7 +29,7 @@ export const FAQ: Readonly<Record<FaqChapter, Three>> = {
       id: "hero-who",
       question: "Who is Kushal?",
       answer:
-        "Kushal KV is a software engineer in Bengaluru who works on ML and backends. He studies Computer Science and Engineering (Data Science) at BMS College of Engineering and graduates in 2027. The site covers HALO, a team capstone wearable that sends a first responder's vital signs over LoRa, and team work on grapheme-to-phoneme conversion at Samsung R&D. At Amazon he built and launched a feature that records why customers leave a rewards program.",
+        "Kushal KV is a software engineer in Bengaluru who works on ML and backends. He studies Computer Science and Engineering (Data Science) at BMS College of Engineering. The site covers HALO, a team capstone wearable that sends a first responder's vital signs over LoRa, and team work on grapheme-to-phoneme conversion at Samsung R&D. At Amazon he built and launched a feature that records why customers leave a rewards program.",
       sources: ["hero", "halo", "experience"],
     },
     {
@@ -52,7 +52,7 @@ export const FAQ: Readonly<Record<FaqChapter, Three>> = {
       id: "about-study",
       question: "Where does Kushal study?",
       answer:
-        "BMS College of Engineering in Bengaluru. He studies Computer Science and Engineering (Data Science) and graduates in 2027.",
+        "BMS College of Engineering in Bengaluru, where he studies Computer Science and Engineering (Data Science).",
       sources: ["about"],
     },
     {

@@ -205,7 +205,6 @@ describe("JourneyTracker", () => {
   const starts = [
     ["espnow", 0.6],
     ["lora", 0.68],
-    ["usb", 0.8],
     ["handoff", 0.9],
   ] as const;
 
@@ -218,7 +217,7 @@ describe("JourneyTracker", () => {
       if (hop) hits.push(hop);
     }
     // a fast scroll to 0.95: the damped value still walks through every window
-    expect(hits).toEqual(["espnow", "lora", "usb", "handoff"]);
+    expect(hits).toEqual(["espnow", "lora", "handoff"]);
   });
 
   it("is silent going backwards and outside the chapter", () => {

@@ -12,7 +12,7 @@ import type { ChapterId } from "../types";
  */
 export const SOURCE_TERMS: Readonly<Record<Exclude<ChapterId, "boot">, readonly string[]>> = {
   hero: ["software engineer", "ML and backends"],
-  about: ["BMS College of Engineering", "graduates in 2027", "his skills"],
+  about: ["BMS College of Engineering", "his skills"],
   projects: ["eight projects", "P1 to P8", "all projects"],
   halo: [
     "HALO",

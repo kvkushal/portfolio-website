@@ -20,7 +20,6 @@ export const COOLDOWN_MS: Partial<Record<CueId, number>> = {
   "lora-packet": 1600,
   "hop-espnow": 150,
   "hop-lora": 400,
-  "hop-usb": 150,
   "hop-screen": 400,
   "halo-clear": 3000,
   "squelch-open": 150,
@@ -278,12 +277,11 @@ export class HoverGate {
 // the chapter progress at 5.5/s; following it the same way keeps each sound
 // on the hop the visitor sees.
 
-export type Hop = "espnow" | "lora" | "usb" | "handoff";
+export type Hop = "espnow" | "lora" | "handoff";
 
 export const HOP_CUE: Record<Hop, CueId> = {
   espnow: "hop-espnow",
   lora: "hop-lora",
-  usb: "hop-usb",
   handoff: "hop-screen",
 };
 

@@ -8,7 +8,7 @@ import { CHAPTER_IDS } from "@/content/types";
 import { useAnchor } from "@/features/scene";
 import { useSite } from "@/lib/store";
 import { HaloOverlay, type RigRuntime } from "./HaloOverlay";
-import { arc, cableThen, Chirp, landingArc, Pulse, Ripples, Trail } from "./journeyFx";
+import { arc, Chirp, landingArc, Pulse, Ripples, Trail } from "./journeyFx";
 import { buildRigModel, HALO_MODEL_URL, type RigModel } from "./rigModel";
 import { clamp01, haloFrame, HOPS, NODE_ORDER, smooth, WINDOWS, type HopName } from "./timeline";
 import { XrayMask, type XrayPointer } from "./xrayMask";
@@ -23,7 +23,7 @@ import { XrayMask, type XrayPointer } from "./xrayMask";
  * the chapter unless the user prefers reduced motion.
  */
 
-export type HaloAnchorName = "ANCHOR_HALO" | "SCREEN_LAPTOP" | "SCREEN_HALO";
+export type HaloAnchorName = "ANCHOR_HALO" | "SCREEN_HALO";
 
 export interface HaloRigProps {
   /**
@@ -38,8 +38,7 @@ export interface HaloRigProps {
 }
 
 const HALO_INDEX = CHAPTER_IDS.indexOf("halo");
-// Where the packet goes when the garage has not registered the laptop or the pit wall screen (rig-local metres).
-const LAPTOP_FALLBACK = new Vector3(-0.62, 0.11, -0.1);
+// Where the packet goes when the garage has not registered the pit wall screen (rig-local metres).
 const SCREEN_FALLBACK = new Vector3(-0.12, 0.6, -0.95);
 
 export function preloadHaloModel(): void {
@@ -64,12 +63,10 @@ interface Journey {
   espnow: Trail;
   lora: Trail;
   chirp: Chirp;
-  usb: Trail | null;
   handoff: Trail | null;
   pulse: Pulse;
   ripples: Ripples;
   curves: Record<HopName, Curve<Vector3> | null>;
-  laptop: Vector3;
   screen: Vector3;
 }
 
@@ -92,7 +89,7 @@ interface StepContext {
   pointer: PointerState;
   synthetic: HaloRigProps["pointer"];
   xray: NonNullable<HaloRigProps["xray"]>;
-  anchors: { halo: Object3D | null; laptop: Object3D | null; screen: Object3D | null };
+  anchors: { halo: Object3D | null; screen: Object3D | null };
   runtime: { current: RigRuntime | null };
   s: { p: number; jp: number; jOpacity: number; xray: number; time: number };
   scratch: {
@@ -100,7 +97,6 @@ interface StepContext {
     inv: Matrix4;
     v: Vector3;
     w: Vector3;
-    laptop: Vector3;
     screen: Vector3;
     normal: Vector3;
     q: Quaternion;
@@ -121,48 +117,40 @@ function createJourney(rig: RigModel): Journey {
     espnow: new Trail(espCurve),
     lora: new Trail(loraCurve, 0.0008),
     chirp: new Chirp(loraCurve),
-    usb: null,
     handoff: null,
     pulse: new Pulse(),
     ripples: new Ripples(),
-    curves: { espnow: espCurve, lora: loraCurve, usb: null, handoff: null },
-    laptop: new Vector3(Number.NaN, 0, 0),
+    curves: { espnow: espCurve, lora: loraCurve, handoff: null },
     screen: new Vector3(Number.NaN, 0, 0),
   };
 }
 
 function disposeJourney(j: Journey, g: Group): void {
   g.remove(j.espnow.mesh, j.lora.mesh, j.chirp.mesh, j.pulse.group, j.ripples.group);
-  if (j.usb) g.remove(j.usb.mesh);
   if (j.handoff) g.remove(j.handoff.mesh);
   j.espnow.dispose();
   j.lora.dispose();
   j.chirp.dispose();
   j.pulse.dispose();
   j.ripples.dispose();
-  j.usb?.dispose();
   j.handoff?.dispose();
 }
 
-/** The USB and hand-off hops depend on where the garage put the laptop and the pit wall screen. */
-function rebuildTail(j: Journey, rig: RigModel, g: Group, laptop: Vector3, screen: Vector3, normal: Vector3): void {
-  if (j.usb) {
-    g.remove(j.usb.mesh);
-    j.usb.dispose();
-  }
+/**
+ * The hand-off depends on where the garage put the pit wall screen: it leaves
+ * the gateway's USB port (where the decoded packet heads for the backend),
+ * rises across the room and lands on SCREEN_HALO face-on.
+ */
+function rebuildHandoff(j: Journey, rig: RigModel, g: Group, screen: Vector3, normal: Vector3): void {
   if (j.handoff) {
     g.remove(j.handoff.mesh);
     j.handoff.dispose();
   }
-  const cable = rig.usbPath.length > 1 ? rig.usbPath : [rig.ports.PORT_GATEWAY_USB ?? new Vector3(-0.2, 0.015, 0.03)];
-  const usbCurve = cable.length > 1 ? cableThen(cable, laptop, 0.06) : arc(cable[0], laptop, 0.06);
-  const handCurve = landingArc(laptop, screen, normal);
-  j.usb = new Trail(usbCurve, 0.0011, 260);
-  j.handoff = new Trail(handCurve, 0.0013, 220);
-  j.curves.usb = usbCurve;
-  j.curves.handoff = handCurve;
-  g.add(j.usb.mesh, j.handoff.mesh);
-  j.laptop.copy(laptop);
+  const port = rig.ports.PORT_GATEWAY_USB ?? new Vector3(-0.2, 0.015, 0.03);
+  const curve = landingArc(port, screen, normal);
+  j.handoff = new Trail(curve, 0.0013, 260);
+  j.curves.handoff = curve;
+  g.add(j.handoff.mesh);
   j.screen.copy(screen);
 }
 
@@ -258,12 +246,11 @@ function stepRig(c: StepContext, dt: number): void {
   u.uXrayTime.value = s.time;
   u.uXrayAspect.value = aspect;
 
-  // packet journey targets (the garage may register its screens after we mount)
-  localTarget(g, c.anchors.laptop, LAPTOP_FALLBACK, tmp.box, tmp.laptop);
+  // the hand-off's target (the garage may register its screens after we mount)
   localTarget(g, c.anchors.screen, SCREEN_FALLBACK, tmp.box, tmp.screen);
-  if (!(journey.laptop.distanceTo(tmp.laptop) < 0.002) || !(journey.screen.distanceTo(tmp.screen) < 0.002)) {
+  if (!(journey.screen.distanceTo(tmp.screen) < 0.002)) {
     localNormal(g, c.anchors.screen, tmp.q, tmp.inv, tmp.normal);
-    rebuildTail(journey, rig, c.fx, tmp.laptop, tmp.screen, tmp.normal);
+    rebuildHandoff(journey, rig, c.fx, tmp.screen, tmp.normal);
   }
 
   const jo = s.jOpacity * jf.journey * jf.clear;
@@ -271,8 +258,7 @@ function stepRig(c: StepContext, dt: number): void {
   const tailOf = (h: HopName, next: HopName | null) => (jf.hop[h] < 1 ? 1 : next ? 1 - clamp01(jf.hop[next] * 2.5) : 1);
   const head = (h: HopName) => (reduced ? -1 : jf.hop[h]);
   journey.espnow.set(head("espnow"), jo, route * tailOf("espnow", "lora"));
-  journey.lora.set(head("lora"), jo, route * 0.6 * tailOf("lora", "usb"));
-  journey.usb?.set(head("usb"), jo, route * tailOf("usb", "handoff"));
+  journey.lora.set(head("lora"), jo, route * 0.6 * tailOf("lora", "handoff"));
   journey.handoff?.set(head("handoff"), jo, route);
   journey.chirp.set(reduced ? 0.74 : jf.hop.lora * 1.42, jo * (reduced ? 0.55 : 1), reduced ? 0 : s.time * 1.6);
 
@@ -304,8 +290,8 @@ function stepRig(c: StepContext, dt: number): void {
   const rt = (c.runtime.current ??= {
     frame: f,
     callouts: { arm: 0, chest: 0, gateway: 0 },
-    hopLabel: { espnow: 0, lora: 0, usb: 0, handoff: 0 },
-    hopAnchors: { espnow: new Vector3(), lora: new Vector3(), usb: new Vector3(), handoff: new Vector3() },
+    hopLabel: { espnow: 0, lora: 0, handoff: 0 },
+    hopAnchors: { espnow: new Vector3(), lora: new Vector3(), handoff: new Vector3() },
     readoutAnchor: new Vector3(),
     readout: 0,
     readoutOpacity: 0,
@@ -320,7 +306,7 @@ function stepRig(c: StepContext, dt: number): void {
   const loraCurve = journey.curves.lora;
   if (loraCurve) g.localToWorld(loraCurve.getPointAt(0.5, rt.readoutAnchor));
   rt.readout = reduced ? (jf.hop.lora > 0 ? 1 : 0) : jf.readout;
-  rt.readoutOpacity = s.jOpacity * jf.clear * smooth(clamp01((s.jp - (WINDOWS.lora[0] + 0.01)) / 0.025));
+  rt.readoutOpacity = s.jOpacity * jf.clear * jf.bench * smooth(clamp01((s.jp - (WINDOWS.lora[0] + 0.01)) / 0.025));
 }
 
 function HaloRigModel({ anchors, xray = "auto", pointer }: HaloRigProps) {
@@ -336,7 +322,6 @@ function HaloRigModel({ anchors, xray = "auto", pointer }: HaloRigProps) {
   const pointerState = useRef<PointerState>({ x: -1, y: -1, inWindow: false });
 
   const haloAnchor = useRigAnchor("ANCHOR_HALO", anchors);
-  const laptopAnchor = useRigAnchor("SCREEN_LAPTOP", anchors);
   const screenAnchor = useRigAnchor("SCREEN_HALO", anchors);
 
   useEffect(() => {
@@ -386,7 +371,7 @@ function HaloRigModel({ anchors, xray = "auto", pointer }: HaloRigProps) {
       pointer: pointerState.current,
       synthetic: undefined,
       xray: "auto",
-      anchors: { halo: null, laptop: null, screen: null },
+      anchors: { halo: null, screen: null },
       runtime,
       s: { p: -1, jp: 0, jOpacity: 0, xray: 0, time: 0 },
       scratch: {
@@ -394,7 +379,6 @@ function HaloRigModel({ anchors, xray = "auto", pointer }: HaloRigProps) {
         inv: new Matrix4(),
         v: new Vector3(),
         w: new Vector3(),
-        laptop: new Vector3(),
         screen: new Vector3(),
         normal: new Vector3(0, 0, 1),
         q: new Quaternion(),
@@ -418,7 +402,6 @@ function HaloRigModel({ anchors, xray = "auto", pointer }: HaloRigProps) {
     c.synthetic = pointer;
     c.xray = xray;
     c.anchors.halo = haloAnchor;
-    c.anchors.laptop = laptopAnchor;
     c.anchors.screen = screenAnchor;
   });
 

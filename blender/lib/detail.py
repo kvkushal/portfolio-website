@@ -435,8 +435,9 @@ def bench_clutter(ctx: Ctx) -> None:
     bpy.context.view_layer.update()
     t = join(tw, "Tweezers")
     t.matrix_world = Matrix.Translation(to_b((0.66, top + 0.0005, -4.47))) @ rot_b(78.0).to_matrix().to_4x4() @ t.matrix_world
-    box("Bench_notepad", (-0.82, top + 0.003, -4.31), (0.15, 0.006, 0.1), lib["plastic_white"], col, 0.0008, lm="bench", yaw=8.0)
-    cylinder("Bench_pencil", (-0.8, top + 0.0098, -4.31), 0.0035, 0.15, lib["cable_orange"], col, axis="x", segments=6, lm="bench", yaw=4.0)
+    # Notepad mid-left on the mat, outside the HALO clear area, to balance the lamp side.
+    box("Bench_notepad", (-0.84, top + 0.003, -4.53), (0.15, 0.006, 0.1), lib["plastic_white"], col, 0.0008, lm="bench", yaw=16.0)
+    cylinder("Bench_pencil", (-0.82, top + 0.0098, -4.535), 0.0035, 0.15, lib["cable_orange"], col, axis="x", segments=6, lm="bench", yaw=12.0)
 
 
 # ---------------------------------------------------------------- pit wall cabling

@@ -39,7 +39,7 @@ WEIGHTS = [
     (r"^Steel_frame$", 0.75),
     (r"fixture$", 0.6),
     (r"^CCTV$", 0.6),
-    (r"^Laptop|^Phone|^Stand|^Spanner|^Pliers|^Pump|^Screwdriver|^Tape|^Solder|^Organiser|^Wire_reels|^Panel_hooks", 1.6),
+    (r"^Phone|^Stand|^Spanner|^Pliers|^Pump|^Screwdriver|^Tape|^Solder|^Organiser|^Wire_reels|^Panel_hooks", 1.6),
     (r"^Radio|^Headset|^Keyboard|^Mug|^Notepad|^Pen$", 1.5),
     (r"^Multimeter|^Probe_|^ESD_|^Bench_|^Tweezers", 1.6),
     (r"^Plant$|^Watering|^Binders|^Plant_shelf", 1.4),

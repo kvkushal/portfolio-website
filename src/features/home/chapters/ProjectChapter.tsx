@@ -81,12 +81,12 @@ function Title({ project, id, className }: { project: Project; id: string; class
 
 function Context({ project }: { project: Project }) {
   return project.award ? (
-    <p className="label leading-relaxed text-balance text-paper">
-      <span aria-hidden="true" className="mr-2 inline-block size-1.5 translate-y-[-1px] bg-signal" />
+    <p className="text-[1rem] leading-snug text-balance text-paper">
+      <span aria-hidden="true" className="mr-2 inline-block size-1.5 translate-y-[-2px] bg-signal" />
       {project.award}
     </p>
   ) : (
-    <p className="label leading-relaxed text-balance text-mist">{project.context}</p>
+    <p className="text-[1rem] leading-snug text-balance text-mist">{project.context}</p>
   );
 }
 
