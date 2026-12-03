@@ -23,7 +23,7 @@ describe("buildKnowledge", () => {
     expect(knowledge).toContain(`## ${profile.name}`);
     expect(knowledge).toContain(profile.role);
     expect(knowledge).toContain(profile.intro);
-    for (const stat of profile.heroStats) expect(knowledge).toContain(`${stat.label}: ${stat.value}`);
+    expect(knowledge).not.toContain("Numbers at the top of the home page");
     expect(knowledge).not.toMatch(/कुशल|wiktionary|firmware engineer/i);
   });
 

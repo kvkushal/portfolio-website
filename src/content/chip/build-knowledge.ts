@@ -67,8 +67,6 @@ function profileSection(p: Profile): string {
     `- Described on the site as: ${p.role}`,
     `- Intro at the top of the home page. ${siteCopy(p.intro)}`,
     `- About section. ${siteCopy(p.about.join(" "))}`,
-    "- Numbers at the top of the home page:",
-    list(p.heroStats.map(metricLine), "  "),
     `- Based in ${p.location}.`,
     `- Education: ${p.education.degree}, ${p.education.school}.`,
     `- Contact: ${contact}. Resume (PDF on this site): ${p.resumeHref}. Chip does not give out a phone number.`,

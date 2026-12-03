@@ -29,7 +29,7 @@ export const FAQ: Readonly<Record<FaqChapter, Three>> = {
       id: "hero-who",
       question: "Who is Kushal?",
       answer:
-        "Kushal KV is a software engineer in Bengaluru who works on ML and backends. He studies Computer Science and Engineering (Data Science) at BMS College of Engineering. The site covers HALO, a team capstone wearable that sends a first responder's vital signs over LoRa, and team work on grapheme-to-phoneme conversion at Samsung R&D. At Amazon he built and launched a feature that records why customers leave a rewards program.",
+        "Kushal KV is a software engineer in Bengaluru who works on ML and backends. He studies Computer Science and Engineering (Data Science) at BMS College of Engineering. The site covers HALO, a team capstone wearable that sends a first responder's vital signs over LoRa, and team work on grapheme-to-phoneme conversion at Samsung R&D. At Amazon he built and launched a customer feedback feature.",
       sources: ["hero", "halo", "experience"],
     },
     {
@@ -40,11 +40,11 @@ export const FAQ: Readonly<Record<FaqChapter, Three>> = {
       sources: ["halo", "experience"],
     },
     {
-      id: "hero-numbers",
-      question: "What do the three numbers mean?",
+      id: "hero-internships",
+      question: "Where has Kushal interned?",
       answer:
-        "369.7 ms is how long one HALO LoRa packet is on air, down from 963.6 ms for the old text packet. 0.03% is the phoneme error rate of the G2P model from Samsung R&D, on 5,476 test words. The 0 is from Amazon: no failed customer requests when he moved a live payments service to a new CDK pipeline, with 0 minutes of outage.",
-      sources: ["hero", "halo", "experience"],
+        "At Amazon, as a software development engineer intern on Shop with Points from Jul to Dec 2026, and before that at Samsung R&D Institute India as an R&D intern from Jan to Jun 2026, on speech models for Indian languages.",
+      sources: ["experience"],
     },
   ],
   about: [
@@ -260,21 +260,21 @@ export const FAQ: Readonly<Record<FaqChapter, Three>> = {
       id: "exp-amazon",
       question: "What did he build at Amazon?",
       answer:
-        "As a software development engineer intern on Shop with Points, Jul to Dec 2026, he built and launched a feature that records why customers leave its rewards programs. It runs from a React dialog through a Java endpoint and a cross-account SQS queue to a Java Lambda that stores each answer once in Redshift.",
+        "He was a software development engineer intern on Shop with Points, Jul to Dec 2026. He built and launched a customer feedback feature end to end, from a React dialog to a Java service and an AWS pipeline into Redshift.",
       sources: ["experience"],
     },
     {
       id: "exp-amazon-more",
       question: "What else did he handle at Amazon?",
       answer:
-        "He set up GDPR deletion and data-access handling for the feedback store, which now serves 50K to 120K deletion requests a day. He also moved a live payments service (JCB Points) to a new CDK pipeline with 0 failed customer requests and 0 minutes of outage. And after finding that 34 of 65 alarms per stage watched metrics the service never emits, he rebuilt them on real metrics.",
+        "He handled privacy for the new data store, including GDPR deletion and data-access requests, through Amazon's privacy and security reviews. He also moved a live payments service to a new deployment pipeline without customer impact and improved its monitoring.",
       sources: ["experience"],
     },
     {
       id: "exp-samsung",
       question: "What did he do at Samsung?",
       answer:
-        "He was an R&D intern at Samsung R&D Institute India from Jan to Jun 2026, on a team project: grapheme-to-phoneme conversion for Indic text-to-speech. A shared 1.4M-parameter Transformer handles Hindi, Gujarati and Marathi, and 19 folding rules cut the phoneme set from 57 to 39 classes.",
+        "He was an R&D intern at Samsung R&D Institute India from Jan to Jun 2026, on a team project: multilingual grapheme-to-phoneme conversion for Indic text-to-speech, with one shared model for Hindi, Gujarati and Marathi. The G2P case study on this site covers the system.",
       sources: ["experience", "g2p"],
     },
   ],

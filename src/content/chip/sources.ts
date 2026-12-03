@@ -52,7 +52,6 @@ export const SOURCE_TERMS: Readonly<Record<Exclude<ChapterId, "boot">, readonly 
   experience: [
     "Amazon",
     "Shop with Points",
-    "JCB Points",
     "GDPR",
     "Samsung",
     "intern",

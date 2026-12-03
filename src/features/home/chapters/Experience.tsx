@@ -15,31 +15,10 @@ import { cn } from "@/lib/utils";
 import { Grid } from "../Grid";
 
 /**
- * Experience: one card per internship, newest first and impact first. Each
- * card opens with three numbers from its resume bullets, then the bullets
- * and the stack. Leadership and awards stay folded behind the DSync row.
+ * Experience: one card per internship, newest first. The company leads each
+ * card, then the role, the dates, a short general description and the stack.
+ * Leadership and awards stay folded behind the DSync row.
  */
-
-interface Impact {
-  value: string;
-  unit?: string;
-  /** What the number measures, in plain words. */
-  label: string;
-}
-
-/** Headline numbers per role, each taken from a resume bullet in src/content/experience.ts. */
-const IMPACT: Readonly<Record<string, readonly Impact[]>> = {
-  amazon: [
-    { value: "0", unit: "failed requests", label: "Live payments migration, with 0 minutes of outage" },
-    { value: "50K–120K", label: "GDPR deletion requests handled a day" },
-    { value: "34 of 65", label: "Alarms per stage that watched missing metrics, rebuilt on real ones" },
-  ],
-  samsung: [
-    { value: "0.03", unit: "%", label: "Phoneme error rate on 5,476 test words in 3 languages" },
-    { value: "31.6", unit: "%", label: "Fewer phoneme classes, 57 folded into 39" },
-    { value: "6", unit: "models", label: "Voices compared on 176 utterances, no significant quality change" },
-  ],
-};
 
 const ORDER = ["amazon", "samsung"] as const;
 const jobs = ORDER.map((id) => experience.find((e) => e.id === id)).filter((j): j is ExperienceItem => Boolean(j));
@@ -70,8 +49,8 @@ export function Experience({ full, still }: { full: boolean; still?: string }) {
             <SignalText text="Experience" />
           </h2>
           <p className="mt-5 max-w-[60ch] text-[1.125rem] leading-[1.6] text-mist">
-            Two internships in 2026: speech models at Samsung R&amp;D, then Shop with Points at Amazon, where I launched
-            a feature and moved a live payments service without a single failed request.
+            Two internships in 2026: speech models at Samsung R&amp;D, then backend and full-stack work on Shop with
+            Points at Amazon.
           </p>
 
           {!full && still ? (
@@ -94,21 +73,20 @@ export function Experience({ full, still }: { full: boolean; still?: string }) {
 
 function RoleCard({ job }: { job: ExperienceItem }) {
   const titleId = useId();
-  const impact = IMPACT[job.id] ?? [];
   return (
     <article
       aria-labelledby={titleId}
-      className="grid gap-x-10 gap-y-8 rounded-xs border border-rule bg-night p-6 md:p-8 lg:grid-cols-12"
+      className="grid gap-x-10 gap-y-8 rounded-xs border border-l-2 border-rule border-l-signal bg-night p-6 md:p-8 lg:grid-cols-12"
     >
-      <header className="lg:col-span-4">
-        <p className="label text-signal">{job.org}</p>
+      <header className="lg:col-span-5">
         <h3
           id={titleId}
-          className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] leading-[1.15] font-semibold tracking-[-0.02em] text-paper"
+          className="text-[clamp(1.75rem,2.6vw,2.25rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-paper"
         >
-          {job.role}
+          {job.org}
         </h3>
-        <p className="mt-2 text-[1.0625rem] leading-snug text-mist">{job.team}</p>
+        <p className="mt-3 text-[1.125rem] leading-snug font-medium text-paper/90">{job.role}</p>
+        <p className="mt-1.5 text-[1.0625rem] leading-snug text-mist">{job.team}</p>
         <p className="mt-4 font-mono text-[0.9375rem] text-ash">{job.periodLabel}</p>
         <ul aria-label="Stack" className="mt-6 flex flex-wrap gap-1.5">
           {job.tags.map((t) => (
@@ -125,22 +103,8 @@ function RoleCard({ job }: { job: ExperienceItem }) {
         ) : null}
       </header>
 
-      <div className="min-w-0 lg:col-span-8">
-        {impact.length ? (
-          <dl className="grid gap-px overflow-hidden rounded-xs border border-rule bg-rule sm:grid-cols-3">
-            {impact.map((m) => (
-              <div key={m.label} className="flex flex-col bg-night p-4 md:p-5">
-                {/* The label comes first for screen readers; the number shows first. */}
-                <dt className="order-2 mt-2.5 text-[0.9375rem] leading-snug text-mist">{m.label}</dt>
-                <dd className="order-1 flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="font-mono text-[clamp(1.75rem,2.6vw,2.25rem)] leading-none text-paper tabular">{m.value}</span>
-                  {m.unit ? <span className="font-mono text-[0.9375rem] text-mist">{m.unit}</span> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-        <ul className="mt-7 grid gap-3.5">
+      <div className="min-w-0 lg:col-span-7 lg:pt-1">
+        <ul className="grid gap-4">
           {job.bullets.map((b) => (
             <li key={b.slice(0, 40)} className="relative pl-5 text-[1.0625rem] leading-[1.6] text-paper/90">
               <span aria-hidden="true" className="absolute top-[0.62em] left-0 size-1.5 bg-signal" />

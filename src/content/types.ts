@@ -155,8 +155,6 @@ export interface Profile {
   location: string;
   email: string;
   links: LinkRef[];
-  /** Three real numbers shown as a timing strip under the name in the hero. */
-  heroStats: Metric[];
   /** One plain line under the name. */
   role: string;
   /** The About section: two or three short first-person paragraphs. */

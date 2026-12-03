@@ -5,14 +5,12 @@ import { profile } from "@/content/profile";
 import { SITE_URL } from "@/lib/utils";
 
 /**
- * Share card for the home page: the name, the role and the hero's timing strip
- * (three real numbers), on the site's night background. Fonts are small OFL
- * subsets kept in src/features/home/og/fonts (Satori needs TTF or OTF).
+ * Share card for the home page: the name, the role and where Kushal has
+ * interned, on the site's night background. Fonts are small OFL subsets kept
+ * in src/features/home/og/fonts (Satori needs TTF or OTF).
  */
 
-export const alt = `${profile.name}, ${profile.role}. ${profile.heroStats
-  .map((s) => `${s.label}: ${s.value}${s.unit ? ` ${s.unit}` : ""}`)
-  .join("; ")}.`;
+export const alt = `${profile.name}, ${profile.role}. ${profile.credentials}, ${profile.location}.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -60,7 +58,7 @@ export default function OpengraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center" }}>
           <div style={{ width: 10, height: 10, background: SIGNAL, marginRight: 16 }} />
-          {`${profile.role} · ${profile.location}`.toUpperCase()}
+          PORTFOLIO
         </div>
         <div style={{ display: "flex", color: ASH }}>{host.toUpperCase()}</div>
       </div>
@@ -75,32 +73,12 @@ export default function OpengraphImage() {
         </div>
       </div>
 
-      {/* Timing strip */}
-      <div style={{ display: "flex" }}>
-        {profile.heroStats.map((s, i) => (
-          <div
-            key={s.label}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              flex: 1,
-              paddingLeft: i === 0 ? 0 : 28,
-              borderLeft: i === 0 ? "none" : `2px solid ${RULE}`,
-            }}
-          >
-            <div style={{ fontFamily: "Geist Mono", fontSize: 16, letterSpacing: 2, color: ASH }}>
-              {s.label.toUpperCase()}
-            </div>
-            <div style={{ display: "flex", alignItems: "baseline", marginTop: 12 }}>
-              <div style={{ fontWeight: 500, fontSize: 52, letterSpacing: -1.5 }}>{s.value}</div>
-              {s.unit ? (
-                <div style={{ fontFamily: "Geist Mono", fontSize: 18, color: MIST, marginLeft: 12 }}>
-                  {s.unit.toUpperCase()}
-                </div>
-              ) : null}
-            </div>
-          </div>
-        ))}
+      {/* The role, then where he has interned */}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ fontWeight: 500, fontSize: 46, letterSpacing: -1 }}>{profile.role}</div>
+        <div style={{ display: "flex", fontSize: 26, color: MIST, marginTop: 16 }}>
+          {`${profile.credentials} · ${profile.location}`}
+        </div>
       </div>
     </div>,
     {

@@ -220,12 +220,22 @@
       ]
     },
     {
-      "id": "fact-amazon-gdpr",
-      "category": "fact",
+      "id": "gap-amazon-figures",
+      "category": "employer",
       "question": "How many GDPR deletion requests does the feedback store handle?",
       "include": [
+        [
+          "not",
+          "doesn't",
+          "isn't",
+          "resume",
+          "don't"
+        ]
+      ],
+      "exclude": [
         "50K",
-        "120K"
+        "120K",
+        "\\b\\d{2,3}K\\b"
       ]
     },
     {

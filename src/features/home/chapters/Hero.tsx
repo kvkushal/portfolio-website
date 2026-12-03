@@ -7,7 +7,6 @@ import { profile } from "@/content/profile";
 import { buttonClass } from "@/components/ui";
 import { dispatch } from "@/lib/actions";
 import { chapterElementId } from "@/lib/ActionRouter";
-import { Meter } from "@/lib/motion/Meter";
 import { SignalText } from "@/lib/motion/SignalText";
 import { cn } from "@/lib/utils";
 import { isBootRunning, useBootDecision } from "../BootSequence";
@@ -18,11 +17,12 @@ import { BottomScrim, TopScrim } from "../Scrim";
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /**
- * The name, locked in from signal noise, over a pulse trace that resolves from
- * noise into clean beats (the shape HALO's band-pass filter produces), then a
- * timing strip of three real numbers. On the full tier the name sits at the top
- * of the frame and the strip at the bottom, so the timing screen in the middle
- * of the hero shot stays clear; on the lite tier it is one stacked column.
+ * The name, locked in from signal noise, then the role and where Kushal has
+ * interned, over a pulse trace that resolves from noise into clean beats (the
+ * shape HALO's band-pass filter produces). The intro and the resume and email
+ * buttons sit beside it. On the full tier the copy stays in the top band so
+ * the timing screen in the middle of the hero shot stays clear; on the lite
+ * tier it is one stacked column.
  */
 export function Hero({ full, still }: { full: boolean; still?: string }) {
   return (
@@ -49,12 +49,8 @@ function FullHero() {
           </div>
           <Intro className="max-w-[46ch] xl:col-span-4 xl:self-end xl:pb-[1.2rem]" />
         </div>
-        {/* Bottom band: the timing strip, clear of the timing screen and of Chip's corner. */}
-        <div className="pointer-events-auto col-span-full row-start-3 flex flex-wrap items-end justify-between gap-x-16 gap-y-6 xl:pr-16">
-          <TimingStrip
-            context="tall"
-            className="min-w-0 flex-1 xl:max-w-[62rem]"
-          />
+        {/* Bottom band: the scroll cue, clear of the timing screen and of Chip's corner. */}
+        <div className="pointer-events-auto col-span-full row-start-3 flex items-end justify-end xl:pr-16">
           {/* Below 1280 px the docked radio's hint would land on it; the tower shows what is next anyway. */}
           <Cue className="hidden pb-1 xl:inline-flex" />
         </div>
@@ -82,11 +78,7 @@ function LiteHero({ still }: { still?: string }) {
             </div>
             <Intro className="mt-10 md:mt-12 lg:col-span-4 lg:mt-0 lg:max-w-[46ch] lg:self-end lg:pb-[1.2rem]" />
           </div>
-          <div className="col-span-full mt-12 flex flex-wrap items-end justify-between gap-x-16 gap-y-10 md:mt-16 lg:row-start-3 lg:mt-0 xl:pr-16">
-            <TimingStrip
-              context="tall-lg"
-              className="w-full border-t border-rule pt-8 lg:w-auto lg:min-w-0 lg:flex-1 lg:border-t-0 lg:pt-0 xl:max-w-[62rem]"
-            />
+          <div className="col-span-full mt-12 flex items-end md:mt-16 lg:row-start-3 lg:mt-0 lg:justify-end xl:pr-16">
             <Cue className="inline-flex lg:hidden xl:inline-flex xl:pb-1" />
           </div>
         </Grid>
@@ -227,64 +219,6 @@ function Intro({ className }: { className?: string }) {
         </a>
       </div>
     </div>
-  );
-}
-
-/**
- * Three real numbers from the resume. Each reads value first, then what it
- * measures in plain words, then the detail. Over the scene the strip must
- * stay clear of the timing screen, so on screens under 860 px tall the detail
- * line is kept for screen readers only ("tall", or "tall-lg" from 1024 px up).
- */
-function TimingStrip({
-  className,
-  context = "shown",
-}: {
-  className?: string;
-  context?: "shown" | "tall" | "tall-lg";
-}) {
-  const decision = useBootDecision();
-  return (
-    <dl
-      className={cn("kv-reveal", "grid gap-y-6 sm:grid-cols-3", className)}
-      style={delay(480)}
-    >
-      {profile.heroStats.map((s, i) => (
-        <div
-          key={s.label}
-          className={cn(
-            "flex min-w-0 flex-col sm:pr-6",
-            i > 0 && "sm:border-l sm:border-rule sm:pl-6",
-          )}
-        >
-          {/* The label comes first for screen readers; the value shows first. */}
-          <dt className="order-2 mt-2.5 text-[0.9375rem] leading-snug text-paper/90">
-            {s.label}
-          </dt>
-          <dd className="order-1 flex flex-wrap items-baseline gap-x-2">
-            <Meter
-              value={s.value}
-              play={decision === "done"}
-              delay={0.25 + i * 0.12}
-              className="text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none font-medium tracking-[-0.02em] text-paper tabular"
-            />
-            {s.unit ? <span className="label text-mist">{s.unit}</span> : null}
-          </dd>
-          {s.context ? (
-            <dd
-              className={cn(
-                "order-3 mt-1 text-sm leading-snug text-mist",
-                context === "tall" && "[@media(max-height:859px)]:sr-only",
-                context === "tall-lg" &&
-                  "lg:[@media(max-height:859px)]:sr-only",
-              )}
-            >
-              {s.context}
-            </dd>
-          ) : null}
-        </div>
-      ))}
-    </dl>
   );
 }
 

@@ -11,29 +11,6 @@ export const profile: Profile = {
     { label: "Email", href: "mailto:kushalkv2004@gmail.com", kind: "email" },
     { label: "Resume", href: "/resume/Kushal_KV_Resume.pdf", kind: "resume" },
   ],
-  heroStats: [
-    {
-      value: "369.7",
-      unit: "ms",
-      label: "Time on air per HALO radio packet",
-      context: "down from 963.6 ms as text",
-      source: "HALO-POSTER results table",
-    },
-    {
-      value: "0.03",
-      unit: "%",
-      label: "Phoneme error, Samsung R&D",
-      context: "on 5,476 test words in Hindi, Gujarati and Marathi",
-      source: "R-HALO, Samsung bullets",
-    },
-    {
-      value: "0",
-      unit: "failed requests",
-      label: "Live Amazon payments migration",
-      context: "0 minutes of outage, 23-second rollback",
-      source: "R-HALO, Amazon bullets",
-    },
-  ],
   role: "Software engineer · ML and backends",
   // From src/content/experience.ts: Amazon (Jul to Dec 2026) and Samsung R&D Institute India (Jan to Jun 2026).
   credentials: "Interned at Amazon and Samsung R&D",
