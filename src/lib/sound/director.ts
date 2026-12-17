@@ -82,9 +82,10 @@ const HOP_STARTS: readonly (readonly [Hop, number])[] = [
 ];
 const NEAR_HALO: readonly ChapterId[] = ["projects", "halo", "g2p"];
 
-/** Tower rows, palette items and the radio's suggested questions. */
+/** Header links and the Projects menu, palette items and the radio's suggested questions. */
 const HOVER_SELECTOR = [
   ".kv-tower li > a",
+  ".kv-tower li > button",
   '[role="dialog"] [role="option"]',
   'section[aria-labelledby="radio-title"] ul.grid > li > button',
 ].join(", ");

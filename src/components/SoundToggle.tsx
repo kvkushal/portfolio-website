@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * localStorage ("kv-sound"); see src/lib/sound/runtime.ts. Every sound has a
  * visual counterpart, so nothing depends on hearing it.
  */
-export function SoundToggle({ className }: { className?: string }) {
+export function SoundToggle({ className, plain = false }: { className?: string; plain?: boolean }) {
   const soundOn = useSite((s) => s.soundOn);
   return (
     <button
@@ -22,7 +22,11 @@ export function SoundToggle({ className }: { className?: string }) {
         toggleSound(next);
         track("sound_toggle", { on: next });
       }}
-      className={cn("label group inline-flex items-center gap-2 text-ash transition-colors hover:text-paper", className)}
+      className={cn(
+        "group inline-flex items-center gap-2 transition-colors hover:text-paper",
+        plain ? "text-[0.9375rem] text-mist" : "label text-ash",
+        className,
+      )}
     >
       <span aria-hidden="true" className="flex h-2.5 items-end gap-[2px]">
         {[0.45, 1, 0.7].map((h, i) => (
@@ -35,7 +39,7 @@ export function SoundToggle({ className }: { className?: string }) {
       </span>
       Sound
       <span aria-hidden="true" className={soundOn ? "text-paper" : undefined}>
-        {soundOn ? "On" : "Off"}
+        {plain ? (soundOn ? "on" : "off") : soundOn ? "On" : "Off"}
       </span>
     </button>
   );

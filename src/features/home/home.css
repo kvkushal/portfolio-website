@@ -99,7 +99,7 @@
 /* ---------- Site chrome waits for the boot ---------- */
 
 /*
-  The timing tower (src/components/TimingTower.tsx) fades in when the boot
+  The site header (src/components/SiteHeader.tsx) fades in when the boot
   ends. Other fixed UI that sits above the boot overlay's stacking context
   (Chip's dock, the radio launcher) can opt in with the kv-wait-boot class.
 */

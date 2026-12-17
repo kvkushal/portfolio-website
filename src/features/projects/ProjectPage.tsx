@@ -19,12 +19,8 @@ import { ProjectTitleTransition, ProjectVizTransition } from "./transitions";
  * client islands (diagram, mini visual, video) only add motion and controls.
  */
 
-/**
- * Page gutters. On large screens the site's timing tower is fixed at the left
- * edge (TOWER_WIDTH in features/home, 12rem), so content starts after it.
- * --tower-w is read if the root ever defines it.
- */
-export const PAGE_GUTTERS = "px-5 sm:px-8 lg:pr-10 lg:pl-[calc(var(--tower-w,13.5rem)+2.5rem)]";
+/** Page gutters, matching the home grid and the site header. */
+export const PAGE_GUTTERS = "px-5 sm:px-8 lg:px-12";
 const PAGE_INNER = "mx-auto w-full max-w-[1400px]";
 
 function Section({

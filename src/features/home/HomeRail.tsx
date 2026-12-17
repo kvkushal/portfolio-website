@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { chapters } from "@/content/chapters";
 import { isProjectSlug, projectBySlug } from "@/content/projects";
 import type { ChapterId } from "@/content/types";
@@ -14,7 +14,7 @@ import { Hero } from "./chapters/Hero";
 import { ProjectChapter } from "./chapters/ProjectChapter";
 import { ProjectsIntro } from "./chapters/ProjectsIntro";
 import { Radio } from "./chapters/Radio";
-import { FULL_SECTION_VH, TOWER_WIDTH, type SceneStills } from "./layout";
+import { FULL_SECTION_VH, type SceneStills } from "./layout";
 import { readRail, type RailSpan } from "./rail";
 import { setHomeRailActive } from "./railStore";
 
@@ -131,7 +131,6 @@ export function HomeRail({ stills }: { stills: SceneStills }) {
       // The boot inline script may add data-boot="run" before hydration.
       suppressHydrationWarning
       className="relative"
-      style={{ "--tower-w": TOWER_WIDTH } as CSSProperties}
     >
       {chapters.map((c) => (
         <Chapter key={c.id} id={c.id} full={full} stills={stills} />

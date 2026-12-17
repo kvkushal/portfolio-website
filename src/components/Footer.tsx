@@ -1,7 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { profile } from "@/content/profile";
-import { TOWER_WIDTH } from "@/features/home/layout";
 import { cn } from "@/lib/utils";
 import "./components.css";
 import { IstClock } from "./IstClock";
@@ -32,9 +30,9 @@ export function Footer({ className }: { className?: string }) {
   return (
     <footer
       className={cn("relative border-t border-rule bg-night", className)}
-      style={{ "--tower-w": TOWER_WIDTH } as CSSProperties}
+     
     >
-      <div className="grid grid-cols-4 gap-x-4 gap-y-8 px-5 pt-10 pb-24 sm:px-8 md:grid-cols-12 md:gap-x-6 md:px-10 md:pb-12 lg:pr-12 lg:pl-[calc(var(--tower-w)+3rem)]">
+      <div className="grid grid-cols-4 gap-x-4 gap-y-8 px-5 pt-10 pb-24 sm:px-8 md:grid-cols-12 md:gap-x-6 md:px-10 md:pb-12 lg:px-12">
         <div className="col-span-full md:col-span-3">
           <p className="text-base font-medium text-paper">{profile.name}</p>
           <p className="label mt-2 text-ash">{profile.location}</p>

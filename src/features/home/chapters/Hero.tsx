@@ -42,7 +42,7 @@ function FullHero() {
     <div className="pointer-events-none sticky top-0 h-svh">
       <TopScrim strength={0.92} />
       <BottomScrim strength={0.95} />
-      <Grid className="relative h-full grid-rows-[auto_minmax(0,1fr)_auto] pt-[8vh] pb-[5vh]">
+      <Grid className="relative h-full grid-rows-[auto_minmax(0,1fr)_auto] pt-[max(6rem,11vh)] pb-[5vh]">
         <div className="pointer-events-auto col-span-full grid gap-x-6 gap-y-8 xl:grid-cols-12">
           <div className="xl:col-span-8">
             <NameBlock animate />
@@ -71,7 +71,7 @@ function LiteHero({ still }: { still?: string }) {
     <>
       <div className="kv-hero-lite relative isolate flex min-h-svh flex-col justify-end overflow-hidden lg:h-svh lg:min-h-[44rem]">
         {still ? <LiteBackdrop src={still} /> : null}
-        <Grid className="pt-28 pb-12 md:pb-16 lg:h-full lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:pt-[8vh] lg:pb-[5vh]">
+        <Grid className="pt-28 pb-12 md:pb-16 lg:h-full lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:pt-[max(6rem,11vh)] lg:pb-[5vh]">
           <div className="col-span-full grid gap-x-6 lg:grid-cols-12 lg:gap-y-8">
             <div className="lg:col-span-8">
               <NameBlock />

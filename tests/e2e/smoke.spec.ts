@@ -115,6 +115,28 @@ test.describe("interactions", () => {
   });
 });
 
+test.describe("site header", () => {
+  test("shows the sections and opens the projects menu", async ({ page }, info) => {
+    test.skip(info.project.name === "iphone" || info.project.name === "pixel", "the desktop header; phones use the menu");
+    await page.goto("/?tier=lite");
+    await page.getByRole("button", { name: /Chip answers questions/ }).waitFor(); // hydrated
+    const nav = page.getByRole("navigation", { name: "Sections" }).first();
+    await expect(nav.getByRole("link", { name: "Experience" })).toBeVisible();
+    await nav.getByRole("button", { name: /^Projects/ }).click();
+    await expect(nav.getByRole("link", { name: /^HALO/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(nav.getByRole("link", { name: /^HALO/ })).toBeHidden();
+  });
+
+  test("phone menu lists the sections", async ({ page }, info) => {
+    test.skip(info.project.name !== "iphone" && info.project.name !== "pixel", "phones only");
+    await page.goto("/?tier=lite");
+    await page.getByRole("button", { name: /Chip answers questions/ }).waitFor();
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(page.getByRole("link", { name: "Experience" }).last()).toBeVisible();
+  });
+});
+
 test.describe("security headers", () => {
   test("home sends the hardening headers", async ({ request }) => {
     const res = await request.get("/");

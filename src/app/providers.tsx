@@ -10,7 +10,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { SilentBoundary } from "@/components/SilentBoundary";
 import { TabTitle } from "@/components/TabTitle";
 import { Telemetry } from "@/components/Telemetry";
-import { TimingTower } from "@/components/TimingTower";
+import { SiteHeader } from "@/components/SiteHeader";
 import { BootSequence } from "@/features/home/BootSequence";
 import { ActionRouter } from "@/lib/ActionRouter";
 import { detectTierDetail, prefersReducedMotion } from "@/lib/capability";
@@ -117,7 +117,7 @@ export function Providers({ children, analytics }: { children: ReactNode; analyt
           <SceneHost />
         </SilentBoundary>
       ) : null}
-      <TimingTower />
+      <SiteHeader />
       <div className="relative" style={{ zIndex: "var(--z-content)" }}>
         {children}
       </div>

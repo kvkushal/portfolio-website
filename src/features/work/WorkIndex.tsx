@@ -35,7 +35,7 @@ export function WorkIndex() {
   ];
 
   return (
-    <main className="min-h-dvh px-5 pt-28 pb-24 sm:px-8 lg:pr-12 lg:pl-[calc(var(--tower-w,13.5rem)+2.5rem)]">
+    <main className="min-h-dvh px-5 pt-28 pb-24 sm:px-8 lg:px-12">
       <ProjectSceneMode />
       <header className="max-w-[60rem]">
         <p className="label text-ash">

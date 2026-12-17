@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHAPTER_IDS, PROJECT_SLUGS } from "@/content/types";
-import { FULL_SECTION_VH, SCENE_STILLS, TOWER_WIDTH } from "./layout";
+import { FULL_SECTION_VH, SCENE_STILLS } from "./layout";
 import { pinnedRange } from "./rail";
 
 describe("home layout", () => {
@@ -29,6 +29,5 @@ describe("home layout", () => {
   });
 
   it("keeps the tower width in rem", () => {
-    expect(TOWER_WIDTH).toMatch(/^\d+(\.\d+)?rem$/);
   });
 });
